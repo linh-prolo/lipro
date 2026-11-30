@@ -436,8 +436,8 @@ class EHoaDonClient
             CURLOPT_SSL_VERIFYHOST  => 0,
             // Fix: "cURL Error: TLS connect error: error:0A00018A:SSL routines::dh key too small"
             // Server ws.ehoadon.vn dùng DH key < 2048 bit, OpenSSL 3.x mặc định (SECLEVEL=2) sẽ từ chối.
-            // SECLEVEL=1 vẫn đòi DH >= 1024 bit; server dùng key nhỏ hơn (vd 512 bit) nên phải hạ về 0.
-            CURLOPT_SSL_CIPHER_LIST => 'ALL:@SECLEVEL=0',
+            // Hạ SECLEVEL xuống 1 để chấp nhận DH key nhỏ hơn (tối thiểu 1024 bit).
+            CURLOPT_SSL_CIPHER_LIST => 'DEFAULT@SECLEVEL=1',
             CURLOPT_SSLVERSION      => CURL_SSLVERSION_TLSv1_2,
         ]);
 
