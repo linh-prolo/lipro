@@ -358,7 +358,7 @@ class EHoaDonClient
         if ($tkHQ !== '') $note .= ' | So to khai: ' . $tkHQ;
         if ($extraNote !== '') $note .= ' | ' . $extraNote;
 
-        // ── [KEY FIX] PartnerInvoiceID & PartnerInvoiceStringID phải unique ──
+        // ── [KEY FIX] PartnerInvoiceID phải unique giữa HĐ VAT% và HĐ 0% ──
         // HĐ có VAT%  → dùng shipment.id gốc         (vd: 107)
         // HĐ 0%       → dùng shipment.id * 10 + 1    (vd: 1071)
         $baseId           = intval($shipment['id']);
@@ -397,8 +397,9 @@ class EHoaDonClient
             ],
             'ListInvoiceDetailsWS'    => $items,
             'ListInvoiceAttachFileWS' => [],
-            'PartnerInvoiceID'        => $partnerInvoiceId,  // ← dùng biến đã tính (QUAN TRỌNG!)
-            'PartnerInvoiceStringID'  => $partnerStringId,   // ← dùng biến đã tính (QUAN TRỌNG!)
+            // API chỉ cho phép MỘT định danh duy nhất → chỉ gửi PartnerInvoiceID
+            // (get/download/cancel cũng tra theo PartnerInvoiceID)
+            'PartnerInvoiceID'        => $partnerInvoiceId,
         ];
     }
 
