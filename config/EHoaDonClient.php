@@ -435,6 +435,8 @@ class EHoaDonClient
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => 0,
+            // Server eHoaDon dùng DH key nhỏ; OpenSSL 3 mặc định (SECLEVEL 2) từ chối
+            CURLOPT_SSL_CIPHER_LIST => 'DEFAULT@SECLEVEL=1',
         ]);
 
         $response = curl_exec($ch);
