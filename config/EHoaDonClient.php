@@ -398,7 +398,6 @@ class EHoaDonClient
             'ListInvoiceDetailsWS'    => $items,
             'ListInvoiceAttachFileWS' => [],
             // API chỉ cho phép MỘT định danh duy nhất → chỉ gửi PartnerInvoiceID
-            // (get/download/cancel cũng tra theo PartnerInvoiceID)
             'PartnerInvoiceID'        => $partnerInvoiceId,
         ];
     }
@@ -424,19 +423,22 @@ class EHoaDonClient
 
         $ch = curl_init($this->wsUrl);
         curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $soapXml,
-            CURLOPT_HTTPHEADER     => [
+            CURLOPT_RETURNTRANSFER  => true,
+            CURLOPT_POST            => true,
+            CURLOPT_POSTFIELDS      => $soapXml,
+            CURLOPT_HTTPHEADER      => [
                 'Content-Type: text/xml; charset=utf-8',
                 'SOAPAction: "http://tempuri.org/ExecCommand"',
                 'Content-Length: ' . strlen($soapXml),
             ],
-            CURLOPT_TIMEOUT        => 30,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => 0,
-            // Server eHoaDon dùng DH key nhỏ; OpenSSL 3 mặc định (SECLEVEL 2) từ chối
+            CURLOPT_TIMEOUT         => 30,
+            CURLOPT_SSL_VERIFYPEER  => false,
+            CURLOPT_SSL_VERIFYHOST  => 0,
+            // Fix: "cURL Error: TLS connect error: error:0A00018A:SSL routines::dh key too small"
+            // Server ws.ehoadon.vn dùng DH key < 2048 bit, OpenSSL 3.x mặc định (SECLEVEL=2) sẽ từ chối.
+            // Hạ SECLEVEL xuống 1 để chấp nhận DH key nhỏ hơn (tối thiểu 1024 bit).
             CURLOPT_SSL_CIPHER_LIST => 'DEFAULT@SECLEVEL=1',
+            CURLOPT_SSLVERSION      => CURL_SSLVERSION_TLSv1_2,
         ]);
 
         $response = curl_exec($ch);
