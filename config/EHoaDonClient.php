@@ -421,30 +421,43 @@ class EHoaDonClient
             . '</soap:Body>'
             . '</soap:Envelope>';
 
-        $ch = curl_init($this->wsUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER  => true,
-            CURLOPT_POST            => true,
-            CURLOPT_POSTFIELDS      => $soapXml,
-            CURLOPT_HTTPHEADER      => [
-                'Content-Type: text/xml; charset=utf-8',
-                'SOAPAction: "http://tempuri.org/ExecCommand"',
-                'Content-Length: ' . strlen($soapXml),
-            ],
-            CURLOPT_TIMEOUT         => 30,
-            CURLOPT_SSL_VERIFYPEER  => false,
-            CURLOPT_SSL_VERIFYHOST  => 0,
-            // Fix: "cURL Error: TLS connect error: error:0A00018A:SSL routines::dh key too small"
-            // Server ws.ehoadon.vn dùng DH key < 2048 bit, OpenSSL 3.x mặc định (SECLEVEL=2) sẽ từ chối.
-            // Hạ SECLEVEL xuống 1 để chấp nhận DH key nhỏ hơn (tối thiểu 1024 bit).
-            CURLOPT_SSL_CIPHER_LIST => 'DEFAULT@SECLEVEL=1',
-            CURLOPT_SSLVERSION      => CURL_SSLVERSION_TLSv1_2,
-        ]);
+        // eHoaDon có nhiều máy chủ, một số dùng DH key nhỏ ("dh key too small").
+        // Thử lần lượt: bỏ DHE (né hẳn DH) → hạ SECLEVEL=1 → hạ SECLEVEL=0.
+        // Lỗi bắt tay TLS xảy ra trước khi gửi dữ liệu nên retry là an toàn.
+        $cipherLists = [
+            'DEFAULT:!kDHE:!DH@SECLEVEL=1',
+            'DEFAULT@SECLEVEL=1',
+            'DEFAULT@SECLEVEL=0',
+        ];
+        $response = false;
+        $httpCode = 0;
+        $curlErr  = '';
+        foreach ($cipherLists as $cipherList) {
+            $ch = curl_init($this->wsUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER  => true,
+                CURLOPT_POST            => true,
+                CURLOPT_POSTFIELDS      => $soapXml,
+                CURLOPT_HTTPHEADER      => [
+                    'Content-Type: text/xml; charset=utf-8',
+                    'SOAPAction: "http://tempuri.org/ExecCommand"',
+                    'Content-Length: ' . strlen($soapXml),
+                ],
+                CURLOPT_TIMEOUT         => 30,
+                CURLOPT_SSL_VERIFYPEER  => false,
+                CURLOPT_SSL_VERIFYHOST  => 0,
+                CURLOPT_SSL_CIPHER_LIST => $cipherList,
+                CURLOPT_SSLVERSION      => CURL_SSLVERSION_TLSv1_2,
+            ]);
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr  = curl_error($ch);
+            curl_close($ch);
 
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlErr  = curl_error($ch);
-        curl_close($ch);
+            if (!$curlErr || stripos($curlErr, 'TLS connect error') === false) {
+                break;
+            }
+        }
 
         if ($curlErr) {
             throw new \Exception('cURL Error: ' . $curlErr);
