@@ -397,8 +397,8 @@ class EHoaDonClient
             ],
             'ListInvoiceDetailsWS'    => $items,
             'ListInvoiceAttachFileWS' => [],
-            'PartnerInvoiceID'        => $partnerInvoiceId,  // ← dùng biến đã tính (QUAN TRỌNG!)
-            'PartnerInvoiceStringID'  => $partnerStringId,   // ← dùng biến đã tính (QUAN TRỌNG!)
+            // eHoaDon chỉ cho phép MỘT định danh duy nhất: chỉ gửi PartnerInvoiceID
+            'PartnerInvoiceID'        => $partnerInvoiceId,
         ];
     }
 
