@@ -115,33 +115,7 @@ $conn->close();
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-secondary sticky-top shadow">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="../dashboard.php">
-            <i class="bi bi-box-seam"></i> Forwarder System
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="../dashboard.php"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="index.php"><i class="bi bi-box"></i> Lô hàng</a></li>
-                <li class="nav-item"><a class="nav-link active" href="trash.php"><i class="bi bi-trash3"></i> Thùng rác</a></li>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $page_title = $page_title ?? 'Thùng rác - Lô hàng'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -331,5 +305,6 @@ $conn->close();
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>

@@ -94,8 +94,11 @@ $total_cost        = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM s
 $total_sell        = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t'];
 $total_pob         = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$id AND is_pob=1")->fetch_assoc()['t'];
 $total_vat_invoice = $total_sell - $total_pob;
-$profit            = $total_sell - $total_cost;
-$profit_pct        = $total_sell > 0 ? round($profit / $total_sell * 100, 1) : 0;
+$sell_net = floatval($conn->query("SELECT COALESCE(SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t']);
+$cost_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t']);
+$profit   = $sell_net - $cost_net; // Lợi nhuận tính trên giá chưa VAT
+
+$profit_pct        = $sell_net > 0 ? round($profit / $sell_net * 100, 1) : 0;
 
 $conn->close();
 
@@ -204,43 +207,7 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top print-hide">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="../dashboard.php">
-            <i class="bi bi-box-seam"></i> Forwarder System
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="../dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="../customers/index.php">Khách hàng</a></li>
-                <li class="nav-item"><a class="nav-link active" href="index.php">Lô hàng</a></li>
-                <li class="nav-item"><a class="nav-link" href="../suppliers/index.php">Nhà cung cấp</a></li>
-                <?php if ($_SESSION['role'] == 'admin'): ?>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Quản trị</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="../accounts/index.php">Tài khoản</a></li>
-                        <li><a class="dropdown-item" href="../cost_codes/index.php">Mã chi phí</a></li>
-                    </ul>
-                </li>
-                <?php endif; ?>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <?php echo h($_SESSION['full_name']); ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $page_title = $page_title ?? 'Chi tiết lô hàng'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -308,6 +275,10 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
                 <i class="bi bi-pencil"></i> Sửa
             </a>
             <?php endif; ?>
+            <a data-method="post" href="copy.php?id=<?php echo $id; ?>" class="btn btn-outline-secondary btn-sm"
+               onclick="return confirm('Sao chép lô này thành lô mới (giữ khách hàng, tuyến, các dòng phí)?');">
+                <i class="bi bi-files"></i> Sao chép
+            </a>
             <a href="index.php" class="btn btn-primary btn-sm">
                 <i class="bi bi-arrow-left"></i> Danh sách
             </a>
@@ -335,7 +306,7 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
         </div>
         <div class="col-6 col-md-3">
             <div class="finance-card <?php echo $profit >= 0 ? 'bg-primary' : 'bg-warning'; ?> text-white">
-                <small><i class="bi bi-graph-up"></i> Lợi nhuận</small>
+                <small><i class="bi bi-graph-up"></i> Lợi nhuận (chưa VAT)</small>
                 <div class="amount">
                     <?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?>
                 </div>
@@ -646,7 +617,7 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
                         </tr>
                         <?php endif; ?>
                         <tr class="<?php echo $profit >= 0 ? 'table-success' : 'table-danger'; ?>">
-                            <td class="fw-bold">Lợi nhuận (SELL - COST):</td>
+                            <td class="fw-bold">Lợi nhuận chưa VAT, không tính chi hộ:</td>
                             <td class="text-end fw-bold <?php echo $profit >= 0 ? 'text-success' : 'text-danger'; ?>">
                                 <?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?> VND
                                 <span class="badge <?php echo $profit >= 0 ? 'bg-success' : 'bg-danger'; ?> ms-1"><?php echo $profit_pct; ?>%</span>
@@ -920,5 +891,6 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>

@@ -69,7 +69,7 @@ $conn->close();
 <body>
     <?php
     $conn = getDBConnection();
-    include '../partials/navbar.php';
+    $page_title = $page_title ?? 'Sửa Tỷ giá'; include '../partials/app_start.php';
     ?>
 
     <div class="container mt-4">
@@ -121,5 +121,6 @@ $conn->close();
 
     <?php include '../partials/footer.php'; ?>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>

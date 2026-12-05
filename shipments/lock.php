@@ -36,7 +36,10 @@ if (!$shipment) {
 // Tổng Cost & Sell
 $total_cost = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t'];
 $total_sell = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t'];
-$profit     = $total_sell - $total_cost;
+$sell_net = floatval($conn->query("SELECT COALESCE(SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t']);
+$cost_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t']);
+$profit   = $sell_net - $cost_net; // Lợi nhuận tính trên giá chưa VAT
+
 
 $error = '';
 
@@ -100,41 +103,7 @@ $conn->close();
 </head>
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="../dashboard.php"><i class="bi bi-box-seam"></i> Forwarder System</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="../dashboard.php">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../customers/index.php">Khách hàng</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="index.php">Lô hàng</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../suppliers/index.php">Nhà cung cấp</a></li>
-                    <?php if ($_SESSION['role'] == 'admin'): ?>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Quản trị</a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="../accounts/index.php">Tài khoản</a></li>
-                            <li><a class="dropdown-item" href="../cost_codes/index.php">Mã chi phí</a></li>
-                        </ul>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <?php $page_title = $page_title ?? 'Khóa / mở khóa lô hàng'; include '../partials/app_start.php'; ?>
 
     <div class="container mt-4">
         <div class="row justify-content-center">
@@ -202,7 +171,7 @@ $conn->close();
                     </div>
                     <div class="col-4">
                         <div class="card border-0 <?php echo $profit >= 0 ? 'bg-primary' : 'bg-warning'; ?> text-white text-center p-2 rounded">
-                            <small><i class="bi bi-graph-up"></i> Lợi nhuận</small>
+                            <small><i class="bi bi-graph-up"></i> Lợi nhuận (chưa VAT)</small>
                             <strong class="d-block">
                                 <?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?>
                             </strong>
@@ -363,5 +332,6 @@ $conn->close();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>

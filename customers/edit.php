@@ -92,47 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="../dashboard.php">
-                <i class="bi bi-box-seam"></i> Forwarder System
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="../dashboard.php">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="index.php">Khách hàng</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../shipments/index.php">Lô hàng</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../suppliers/index.php">Nhà cung cấp</a>
-                    </li>
-                    <?php if ($_SESSION['role'] == 'admin'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../accounts/index.php">Tài khoản</a>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> <?php echo $_SESSION['full_name']; ?>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <?php $page_title = $page_title ?? 'Sửa Khách hàng'; include '../partials/app_start.php'; ?>
 
     <!-- Content -->
     <div class="container mt-4">
@@ -261,5 +221,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         });
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>

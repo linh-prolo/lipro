@@ -4,6 +4,7 @@
  * Xuất file Excel Arrival Notice để tải về
  */
 require_once '../config/database.php';
+require_once '../config/helpers.php';
 checkLogin();
 require_once '../vendor/autoload.php';
 
@@ -31,8 +32,8 @@ if (!$shipment) { $conn->close(); header("Location: index.php"); exit(); }
 
 $foreign_charges  = $conn->query("SELECT * FROM arrival_notice_charges WHERE shipment_id=$id AND charge_group='foreign' ORDER BY sort_order")->fetch_all(MYSQLI_ASSOC);
 $domestic_charges = $conn->query("SELECT * FROM arrival_notice_charges WHERE shipment_id=$id AND charge_group='local' ORDER BY sort_order")->fetch_all(MYSQLI_ASSOC);
-$usd_rate = floatval($shipment['an_exchange_usd'] ?? 25000);
-$eur_rate = floatval($shipment['an_exchange_eur'] ?? 27000);
+$usd_rate = floatval(!empty($shipment['an_exchange_usd']) && $shipment['an_exchange_usd'] > 0 ? $shipment['an_exchange_usd'] : lipro_rate($conn,'USD'));
+$eur_rate = floatval(!empty($shipment['an_exchange_eur']) && $shipment['an_exchange_eur'] > 0 ? $shipment['an_exchange_eur'] : lipro_rate($conn,'EUR'));
 $conn->close();
 
 // Format số kiểu VN: dấu . nghìn, dấu , thập phân

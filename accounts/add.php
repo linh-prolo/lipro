@@ -69,7 +69,7 @@ $csrf_token = generateCsrfToken();
     <link rel="stylesheet" href="/lipro/assets/css/custom.css">
 </head>
 <body>
-    <?php include '../partials/navbar.php'; ?>
+    <?php $page_title = $page_title ?? 'Thêm Tài khoản'; include '../partials/app_start.php'; ?>
 
     <div class="container mt-4">
         <div class="row">
@@ -184,5 +184,6 @@ $csrf_token = generateCsrfToken();
         document.getElementById('togglePassword').addEventListener('click', () => togglePw('passwordInput', 'togglePasswordIcon'));
         document.getElementById('toggleConfirmPassword').addEventListener('click', () => togglePw('confirmPasswordInput', 'toggleConfirmPasswordIcon'));
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>

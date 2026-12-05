@@ -113,7 +113,7 @@ function fmtNum($val): string {
 </head>
 <body class="bg-light">
 
-<?php include '../partials/navbar.php'; ?>
+<?php $page_title = $page_title ?? 'Báo Giá'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -369,6 +369,7 @@ function fmtNum($val): string {
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>
 <?php $conn->close(); ?>

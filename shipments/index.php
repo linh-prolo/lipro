@@ -64,11 +64,11 @@ $sql = "SELECT s.*,
                c.company_name, c.short_name AS customer_short,
                COALESCE(sc.total_cost, 0) AS total_cost,
                COALESCE(ss.total_sell, 0) AS total_sell,
-               COALESCE(ss.total_sell, 0) - COALESCE(sc.total_cost, 0) AS profit
+               COALESCE(ss.sell_net, 0) - COALESCE(sc.cost_net, 0) AS profit
         FROM shipments s
         LEFT JOIN customers c ON s.customer_id = c.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_cost FROM shipment_costs GROUP BY shipment_id) sc ON sc.shipment_id = s.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
+        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_cost, SUM(total_amount/(1+COALESCE(vat,0)/100)) AS cost_net FROM shipment_costs GROUP BY shipment_id) sc ON sc.shipment_id = s.id
+        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) AS sell_net FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
         $whereClause
         $orderClause
         LIMIT $per_page OFFSET $offset";
@@ -291,47 +291,7 @@ function sortIcon($col) {
 <body class="bg-light">
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="../dashboard.php">
-                <i class="bi bi-box-seam"></i> Forwarder System
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="../dashboard.php"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../customers/index.php"><i class="bi bi-people"></i> Khách hàng</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../quotations/index.php">Báo Giá</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="index.php"><i class="bi bi-box"></i> Lô hàng</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../debt/index.php">Công Nợ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../suppliers/index.php"><i class="bi bi-truck"></i> Nhà cung cấp</a></li>
-                    <?php if ($_SESSION['role'] == 'admin'): ?>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-gear"></i> Quản trị
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="../accounts/index.php"><i class="bi bi-person-badge"></i> Tài khoản</a></li>
-                            <li><a class="dropdown-item" href="../cost_codes/index.php"><i class="bi bi-tag"></i> Mã chi phí</a></li>
-                        </ul>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="../logout.php"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <?php $page_title = $page_title ?? 'Quản lý Lô hàng'; include '../partials/app_start.php'; ?>
 
     <div class="container-fluid mt-3 pb-5">
 
@@ -692,7 +652,7 @@ function sortIcon($col) {
                                 </th>
                                 <th>COST</th>
                                 <th>SELL</th>
-                                <th>Lợi nhuận</th>
+                                <th title="Tính trên giá chưa VAT">Lợi nhuận</th>
                                 <th>Debit Note</th>
                                 <th>HĐ VAT</th>
                                 <th>Trạng thái</th>
@@ -1069,5 +1029,6 @@ function sortIcon($col) {
             });
         });
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>
