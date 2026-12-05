@@ -19,7 +19,6 @@ if (!function_exists('env')) {
         $root = dirname(__DIR__);
         $candidates = [
             dirname($root, 2) . '/.env-lipro',
-            dirname($root) . '/.env-lipro',
             $root . '/.env',
         ];
 
