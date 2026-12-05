@@ -8,7 +8,8 @@ $action = isset($_GET['action'])   ? trim($_GET['action']) : '';
 
 // redirect sau khi xong — mặc định về view.php
 $redirect = isset($_GET['redirect']) ? trim($_GET['redirect']) : 'view.php?id=' . $id;
-if (!preg_match('/^[a-zA-Z0-9_\-\.\/\?\=\&\%]+$/', $redirect)) {
+// Chỉ cho phép chuyển hướng nội bộ (chặn //trang-la.com)
+if (!preg_match('/^[a-zA-Z0-9_\-\.\/\?\=\&\%]+$/', $redirect) || str_starts_with($redirect, '//') || str_contains($redirect, '..')) {
     $redirect = 'view.php?id=' . $id;
 }
 

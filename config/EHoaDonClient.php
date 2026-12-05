@@ -66,6 +66,9 @@ class EHoaDonClient
         $this->partnerGuid = EHOADON_PARTNER_GUID;
 
         $token    = EHOADON_PARTNER_TOKEN;
+        if ($this->partnerGuid === '' || $token === '') {
+            throw new \Exception('Chưa cấu hình EHOADON_PARTNER_GUID / EHOADON_PARTNER_TOKEN trong file .env');
+        }
         $colonPos = strrpos($token, ':');
         if ($colonPos === false) {
             throw new \Exception('PartnerToken sai định dạng. Cần: Base64Key:Base64IV');

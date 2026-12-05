@@ -1,5 +1,6 @@
 <?php
 require_once '../config/database.php';
+requireLoginJson();
 header('Content-Type: application/json');
 
 $short_name = isset($_GET['short_name']) ? strtoupper(trim($_GET['short_name'])) : '';

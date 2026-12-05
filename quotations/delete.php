@@ -1,6 +1,7 @@
 <?php
 require_once '../config/database.php';
 checkLogin();
+requirePost();
 
 if (!isAdmin()) {
     header("Location: index.php?error=no_permission");

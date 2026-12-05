@@ -3,7 +3,7 @@ require_once '../config/database.php';
 checkLogin();
 
 if (isSupplier()) {
-    header("Location: /forwarder/shipments/index.php?error=no_permission");
+    header("Location: /lipro/shipments/index.php?error=no_permission");
     exit();
 }
 
@@ -333,7 +333,7 @@ function fmtNum($val): string {
                                             <i class="bi bi-file-earmark-excel"></i>
                                         </a>
                                         <?php if (isAdmin()): ?>
-                                        <a href="delete.php?id=<?php echo $row['id']; ?>"
+                                        <a data-method="post" href="delete.php?id=<?php echo $row['id']; ?>"
                                            class="btn btn-danger" title="Xóa"
                                            onclick="return confirm('Bạn có chắc muốn xóa báo giá này?')">
                                             <i class="bi bi-trash"></i>

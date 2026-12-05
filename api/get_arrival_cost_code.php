@@ -4,6 +4,7 @@
  * Lookup mã Arrival Notice, xử lý đặc biệt FREIGHT
  */
 require_once '../config/database.php';
+requireLoginJson();
 header('Content-Type: application/json; charset=utf-8');
 
 $code        = isset($_GET['code'])        ? strtoupper(trim($_GET['code']))  : '';

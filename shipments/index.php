@@ -975,7 +975,7 @@ function sortIcon($col) {
 
                                                 <!-- Xóa (chỉ admin) -->
                                                 <?php if ($_SESSION['role'] == 'admin'): ?>
-                                                <a href="delete.php?id=<?php echo $row['id']; ?>"
+                                                <a data-method="post" href="delete.php?id=<?php echo $row['id']; ?>"
                                                    class="btn btn-danger btn-sm btn-lock-off"
                                                    title="Xóa lô hàng"
                                                    onclick="return confirm('Xóa lô hàng <?php echo htmlspecialchars(addslashes($row['job_no'])); ?>?')">

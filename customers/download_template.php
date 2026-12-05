@@ -1,4 +1,6 @@
 <?php
+require_once '../config/database.php';
+checkLogin();
 require_once '../vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

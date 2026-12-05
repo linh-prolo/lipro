@@ -1,5 +1,6 @@
 <?php
 require_once '../config/database.php';
+requireLoginJson();
 header('Content-Type: application/json');
 
 $code = isset($_GET['code']) ? strtoupper(trim($_GET['code'])) : '';

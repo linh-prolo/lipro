@@ -25,6 +25,7 @@ if (!$shipment) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    denyIfShipmentLocked($conn, $shipment_id);
     $cost_code_id = intval($_POST['cost_code_id']);
     $quantity = floatval($_POST['quantity']);
     $unit_price = floatval($_POST['unit_price']);
