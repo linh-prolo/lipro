@@ -29,14 +29,14 @@ $recent_shipments = $conn->query("SELECT s.*, c.short_name as customer_short_nam
 // ─── Tài chính tổng quát (chỉ tính lô chưa bị xoá) ────────────────────────
 // Dùng subquery để tránh nhân chéo khi JOIN nhiều bảng chi tiết
 $total_cost = $conn->query("
-    SELECT COALESCE(SUM(sc.total_amount), 0) AS t
+    SELECT COALESCE(SUM(sc.total_amount/(1+COALESCE(sc.vat,0)/100)), 0) AS t
     FROM shipment_costs sc
     INNER JOIN shipments s ON s.id = sc.shipment_id
     WHERE s.deleted_at IS NULL
 ")->fetch_assoc()['t'];
 
 $total_sell = $conn->query("
-    SELECT COALESCE(SUM(ss.total_amount), 0) AS t
+    SELECT COALESCE(SUM(ss.total_amount/(1+COALESCE(ss.vat,0)/100)), 0) AS t
     FROM shipment_sells ss
     INNER JOIN shipments s ON s.id = ss.shipment_id
     WHERE s.deleted_at IS NULL
@@ -94,7 +94,7 @@ $chart_stmt = $conn->prepare("
     ) AS months
     LEFT JOIN (
         SELECT DATE_FORMAT(s.created_at, '%Y-%m') AS mo,
-               SUM(sc.total_amount) AS cost
+               SUM(sc.total_amount/(1+COALESCE(sc.vat,0)/100)) AS cost
         FROM shipment_costs sc
         INNER JOIN shipments s ON s.id = sc.shipment_id
         WHERE s.deleted_at IS NULL
@@ -103,7 +103,7 @@ $chart_stmt = $conn->prepare("
     ) AS c USING (mo)
     LEFT JOIN (
         SELECT DATE_FORMAT(s.created_at, '%Y-%m') AS mo,
-               SUM(ss.total_amount) AS sell
+               SUM(ss.total_amount/(1+COALESCE(ss.vat,0)/100)) AS sell
         FROM shipment_sells ss
         INNER JOIN shipments s ON s.id = ss.shipment_id
         WHERE s.deleted_at IS NULL
@@ -301,17 +301,17 @@ $doughnut_colors = json_encode(array_column($status_rows, 'color'));
                     <div class="card-body">
                         <div class="row text-center">
                             <div class="col-4 border-end">
-                                <div class="text-muted small">Tổng chi phí</div>
+                                <div class="text-muted small">Tổng chi phí (chưa VAT)</div>
                                 <div class="fs-4 fw-bold text-danger"><?php echo number_format($total_cost, 0, ',', '.'); ?></div>
                                 <div class="text-muted small">VND</div>
                             </div>
                             <div class="col-4 border-end">
-                                <div class="text-muted small">Tổng doanh thu</div>
+                                <div class="text-muted small">Tổng doanh thu (chưa VAT)</div>
                                 <div class="fs-4 fw-bold text-success"><?php echo number_format($total_sell, 0, ',', '.'); ?></div>
                                 <div class="text-muted small">VND</div>
                             </div>
                             <div class="col-4">
-                                <div class="text-muted small">Lợi nhuận</div>
+                                <div class="text-muted small">Lợi nhuận (chưa VAT)</div>
                                 <div class="fs-4 fw-bold <?php echo $total_profit >= 0 ? 'text-primary' : 'text-warning'; ?>">
                                     <?php echo ($total_profit >= 0 ? '+' : '') . number_format($total_profit, 0, ',', '.'); ?>
                                 </div>

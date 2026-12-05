@@ -97,6 +97,8 @@ $sql = "SELECT s.id, s.job_no, s.hawb, s.mawb, s.customs_declaration_no,
     c.id AS cust_id, c.company_name, c.short_name, c.email AS cust_email,
     COALESCE((SELECT SUM(sc.total_amount) FROM shipment_costs sc WHERE sc.shipment_id = s.id), 0) AS total_cost,
     COALESCE((SELECT SUM(ss.total_amount) FROM shipment_sells ss WHERE ss.shipment_id = s.id), 0) AS total_sell,
+    COALESCE((SELECT SUM(ss.total_amount/(1+COALESCE(ss.vat,0)/100)) FROM shipment_sells ss WHERE ss.shipment_id = s.id), 0) AS sell_net,
+    COALESCE((SELECT SUM(sc.total_amount/(1+COALESCE(sc.vat,0)/100)) FROM shipment_costs sc WHERE sc.shipment_id = s.id), 0) AS cost_net,
     COALESCE(s.customer_paid_amount, 0) AS customer_paid_amount,
     s.customer_paid_at,
     s.customer_paid_note,
@@ -169,7 +171,7 @@ if ($export_excel) {
 
     $stt = 1;
     foreach ($data as $row) {
-        $profit = $row['total_sell'] - $row['total_cost'];
+        $profit = $row['sell_net'] - $row['cost_net'];
 
         // Trạng thái KH
         if ($row['total_sell'] <= 0)                                      $tt_kh = 'N/A';
@@ -220,7 +222,7 @@ if ($export_excel) {
     $sum_kh_remain  = array_sum(array_column($data, 'kh_remain'));
     $sum_ncc_paid   = array_sum(array_column($data, 'supplier_paid_amount'));
     $sum_ncc_remain = array_sum(array_column($data, 'ncc_remain'));
-    $sum_profit     = $sum_sell - $sum_cost;
+    $sum_profit     = array_sum(array_column($data, 'sell_net')) - array_sum(array_column($data, 'cost_net'));
 
     fputcsv($out, [
         '', 'TỔNG CỘNG', '', '', '', '', '', '', '', '', '',
@@ -247,7 +249,7 @@ $sum_kh_paid    = array_sum(array_column($data, 'customer_paid_amount'));
 $sum_kh_remain  = array_sum(array_column($data, 'kh_remain'));
 $sum_ncc_paid   = array_sum(array_column($data, 'supplier_paid_amount'));
 $sum_ncc_remain = array_sum(array_column($data, 'ncc_remain'));
-$sum_profit     = $sum_sell - $sum_cost;
+$sum_profit     = array_sum(array_column($data, 'sell_net')) - array_sum(array_column($data, 'cost_net'));
 
 // Nhóm theo khách hàng
 $customer_groups = [];
@@ -742,7 +744,7 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                             <th style="min-width:60px;">Khoá</th>
                             <th class="num" style="min-width:105px;">Cost</th>
                             <th class="num" style="min-width:105px;">Sell</th>
-                            <th class="num" style="min-width:90px;">Lợi Nhuận</th>
+                            <th class="num" style="min-width:90px;" title="Chưa VAT: (Sell − Cost) bỏ VAT hai phía">Lợi Nhuận</th>
                             <th class="num text-warning" style="min-width:105px;">KH Trả</th>
                             <th class="num text-danger" style="min-width:90px;">KH Còn Nợ</th>
                             <th style="min-width:80px;">TT KH</th>
@@ -757,7 +759,7 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                             </td>
                         </tr>
                     <?php else: foreach ($page_rows as $row):
-                        $profit = $row['total_sell'] - $row['total_cost'];
+                        $profit = $row['sell_net'] - $row['cost_net'];
                         $skh    = statusKH($row['customer_paid_amount'], $row['total_sell']);
                         $sncc   = statusNCC($row['supplier_paid_amount'], $row['total_cost']);
                     ?>

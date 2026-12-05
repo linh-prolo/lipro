@@ -64,11 +64,11 @@ $sql = "SELECT s.*,
                c.company_name, c.short_name AS customer_short,
                COALESCE(sc.total_cost, 0) AS total_cost,
                COALESCE(ss.total_sell, 0) AS total_sell,
-               COALESCE(ss.total_sell, 0) - COALESCE(sc.total_cost, 0) AS profit
+               COALESCE(ss.sell_net, 0) - COALESCE(sc.cost_net, 0) AS profit
         FROM shipments s
         LEFT JOIN customers c ON s.customer_id = c.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_cost FROM shipment_costs GROUP BY shipment_id) sc ON sc.shipment_id = s.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
+        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_cost, SUM(total_amount/(1+COALESCE(vat,0)/100)) AS cost_net FROM shipment_costs GROUP BY shipment_id) sc ON sc.shipment_id = s.id
+        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell, SUM(total_amount/(1+COALESCE(vat,0)/100)) AS sell_net FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
         $whereClause
         $orderClause
         LIMIT $per_page OFFSET $offset";
@@ -652,7 +652,7 @@ function sortIcon($col) {
                                 </th>
                                 <th>COST</th>
                                 <th>SELL</th>
-                                <th>Lợi nhuận</th>
+                                <th title="Tính trên giá chưa VAT">Lợi nhuận</th>
                                 <th>Debit Note</th>
                                 <th>HĐ VAT</th>
                                 <th>Trạng thái</th>

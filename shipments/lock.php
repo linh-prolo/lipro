@@ -36,7 +36,10 @@ if (!$shipment) {
 // Tổng Cost & Sell
 $total_cost = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t'];
 $total_sell = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t'];
-$profit     = $total_sell - $total_cost;
+$sell_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t']);
+$cost_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t']);
+$profit   = $sell_net - $cost_net; // Lợi nhuận tính trên giá chưa VAT
+
 
 $error = '';
 
@@ -168,7 +171,7 @@ $conn->close();
                     </div>
                     <div class="col-4">
                         <div class="card border-0 <?php echo $profit >= 0 ? 'bg-primary' : 'bg-warning'; ?> text-white text-center p-2 rounded">
-                            <small><i class="bi bi-graph-up"></i> Lợi nhuận</small>
+                            <small><i class="bi bi-graph-up"></i> Lợi nhuận (chưa VAT)</small>
                             <strong class="d-block">
                                 <?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?>
                             </strong>

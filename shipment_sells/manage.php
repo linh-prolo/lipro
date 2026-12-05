@@ -83,8 +83,11 @@ $total_sell        = floatval($conn->query("SELECT COALESCE(SUM(total_amount),0)
 $total_cost        = floatval($conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_costs  WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
 $total_pob         = floatval($conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$shipment_id AND is_pob=1")->fetch_assoc()['t']);
 $total_vat_invoice = $total_sell - $total_pob;
-$profit            = $total_sell - $total_cost;
-$profit_percent    = $total_sell > 0 ? ($profit / $total_sell * 100) : 0;
+$sell_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_sells WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
+$cost_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_costs WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
+$profit   = $sell_net - $cost_net; // Lợi nhuận tính trên giá chưa VAT
+
+$profit_percent    = $sell_net > 0 ? ($profit / $sell_net * 100) : 0;
 
 // ── Load arrival charges cho modal ──────────────────────────────
 $anCharges = $conn->query(
@@ -175,7 +178,7 @@ $conn->close();
         </div>
         <div class="col-6 col-md-2">
             <div class="card <?php echo $profit >= 0 ? 'bg-primary' : 'bg-warning'; ?> text-white text-center p-2 shadow-sm">
-                <small><i class="bi bi-graph-up"></i> Lợi nhuận</small>
+                <small><i class="bi bi-graph-up"></i> Lợi nhuận (chưa VAT)</small>
                 <strong><?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?></strong>
                 <small><?php echo number_format($profit_percent, 1); ?>%</small>
             </div>
@@ -380,7 +383,7 @@ $conn->close();
                 </tr>
                 <?php endif; ?>
                 <tr class="<?php echo $profit >= 0 ? 'table-success' : 'table-danger'; ?>">
-                    <td><i class="bi bi-graph-up"></i> Lợi nhuận (SELL - COST):</td>
+                    <td><i class="bi bi-graph-up"></i> Lợi nhuận chưa VAT (Bán − Chi phí, bỏ VAT):</td>
                     <td class="text-end fw-bold <?php echo $profit >= 0 ? 'text-success' : 'text-danger'; ?>">
                         <?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?> VND
                         <span class="badge <?php echo $profit >= 0 ? 'bg-success' : 'bg-danger'; ?> ms-1">
