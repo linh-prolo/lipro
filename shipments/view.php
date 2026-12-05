@@ -275,6 +275,10 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
                 <i class="bi bi-pencil"></i> Sửa
             </a>
             <?php endif; ?>
+            <a data-method="post" href="copy.php?id=<?php echo $id; ?>" class="btn btn-outline-secondary btn-sm"
+               onclick="return confirm('Sao chép lô này thành lô mới (giữ khách hàng, tuyến, các dòng phí)?');">
+                <i class="bi bi-files"></i> Sao chép
+            </a>
             <a href="index.php" class="btn btn-primary btn-sm">
                 <i class="bi bi-arrow-left"></i> Danh sách
             </a>
