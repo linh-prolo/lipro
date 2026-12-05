@@ -264,7 +264,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="bg-light">
 
-<?php include '../partials/navbar.php'; ?>
+<?php $page_title = $page_title ?? 'Tạo Báo Giá'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -684,6 +684,7 @@ if (shipperInput) {
     });
 }
 </script>
+</div><!-- /#main-content -->
 </body>
 </html>
 <?php $conn->close(); ?>

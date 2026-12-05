@@ -1,20 +1,19 @@
 <?php
-// Detect trang active
+require_once __DIR__ . '/../config/helpers.php';
+
+// Trang đang mở (để tô sáng menu)
 $_sb_current = basename($_SERVER['PHP_SELF']);
 $_sb_dir     = basename(dirname($_SERVER['PHP_SELF']));
+$_sb_root    = ($_sb_dir === 'lipro' || $_sb_dir === '' || $_sb_dir === '.');
 
-// Đếm lô chờ duyệt
 $_sb_pending = 0;
-if (isset($conn) && $conn && !isSupplier()) {
-    $r = @$conn->query("SELECT COUNT(*) c FROM shipments WHERE approval_status='pending_approval' AND deleted_at IS NULL");
-    $_sb_pending = $r ? intval($r->fetch_assoc()['c'] ?? 0) : 0;
+$unread_notif_count = 0;
+if (!isSupplier()) {
+    $_sb_pending        = lipro_db_count($conn ?? null, "SELECT COUNT(*) FROM shipments WHERE approval_status='pending_approval' AND deleted_at IS NULL");
+    $unread_notif_count = lipro_db_count($conn ?? null, "SELECT COUNT(*) FROM notifications WHERE user_id=" . (int)($_SESSION['user_id'] ?? 0) . " AND is_read=0");
 }
 
-// Đếm thông báo chưa đọc
-$unread_notif_count = 0;
-if (isset($conn) && $conn && !isSupplier()) {
-    $unread_notif_count = getUnreadNotificationCount($conn);
-}
+function _sb_active(bool $cond): string { return $cond ? 'active' : ''; }
 ?>
 <!-- Sidebar overlay (mobile) -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -37,22 +36,18 @@ if (isset($conn) && $conn && !isSupplier()) {
     <!-- Menu -->
     <nav class="flex-grow-1 py-2">
         <?php if (!isSupplier()): ?>
-        <a href="/lipro/dashboard.php"
-           class="sidebar-link <?php echo $_sb_current === 'dashboard.php' ? 'active' : ''; ?>">
-            <i class="bi bi-speedometer2"></i> Dashboard
+        <a href="/lipro/dashboard.php" class="sidebar-link <?php echo _sb_active($_sb_current === 'dashboard.php'); ?>">
+            <i class="bi bi-speedometer2"></i> Trang chủ
         </a>
-        <a href="/lipro/customers/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'customers' ? 'active' : ''; ?>">
+        <a href="/lipro/customers/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'customers'); ?>">
             <i class="bi bi-people"></i> Khách hàng
         </a>
-        <a href="/lipro/quotations/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'quotations' ? 'active' : ''; ?>">
-            <i class="bi bi-file-earmark-text"></i> Báo Giá
+        <a href="/lipro/quotations/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'quotations'); ?>">
+            <i class="bi bi-file-earmark-text"></i> Báo giá
         </a>
         <?php endif; ?>
 
-        <a href="/lipro/shipments/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'shipments' ? 'active' : ''; ?>">
+        <a href="/lipro/shipments/index.php" class="sidebar-link <?php echo _sb_active(in_array($_sb_dir, ['shipments','shipment_costs','shipment_sells'], true)); ?>">
             <i class="bi bi-box"></i> Lô hàng
             <?php if ($_sb_pending > 0): ?>
             <span class="badge bg-warning text-dark ms-auto"><?php echo $_sb_pending; ?></span>
@@ -60,81 +55,70 @@ if (isset($conn) && $conn && !isSupplier()) {
         </a>
 
         <?php if (!isSupplier()): ?>
-        <a href="/lipro/debt/debt.php"
-           class="sidebar-link <?php echo $_sb_dir === 'debt' ? 'active' : ''; ?>">
-            <i class="bi bi-cash-coin"></i> Công Nợ
+        <a href="/lipro/debt/debt.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'debt'); ?>">
+            <i class="bi bi-cash-coin"></i> Công nợ khách hàng
         </a>
-        <a href="/lipro/suppliers/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'suppliers' ? 'active' : ''; ?>">
+        <a href="/lipro/suppliers/supplier_payable.php" class="sidebar-link <?php echo _sb_active($_sb_current === 'supplier_payable.php'); ?>">
+            <i class="bi bi-wallet2"></i> Công nợ NCC
+        </a>
+        <a href="/lipro/suppliers/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'suppliers' && $_sb_current !== 'supplier_payable.php'); ?>">
             <i class="bi bi-truck"></i> Nhà cung cấp
         </a>
 
         <div class="sidebar-section-title mt-2">Phân tích</div>
-        <?php if (!isSupplier()): ?>
-        <a href="/lipro/notifications/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'notifications' ? 'active' : ''; ?>">
+        <a href="/lipro/notifications/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'notifications'); ?>">
             <i class="bi bi-bell"></i> Thông báo
             <?php if ($unread_notif_count > 0): ?>
             <span class="badge bg-danger ms-auto"><?php echo $unread_notif_count; ?></span>
             <?php endif; ?>
         </a>
-        <?php endif; ?>
-        <a href="/lipro/reports/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'reports' ? 'active' : ''; ?>">
+        <a href="/lipro/reports/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'reports'); ?>">
             <i class="bi bi-bar-chart-line"></i> Báo cáo
         </a>
-        <a href="/lipro/exchange_rates/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'exchange_rates' ? 'active' : ''; ?>">
+        <a href="/lipro/exchange_rates/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'exchange_rates'); ?>">
             <i class="bi bi-currency-exchange"></i> Tỷ giá
         </a>
 
         <?php if (isAdmin()): ?>
         <div class="sidebar-section-title mt-2">Quản trị</div>
-        <a href="/lipro/accounts/index.php"
-           class="sidebar-link <?php echo ($_sb_dir === 'accounts' && !in_array($_sb_current, ['profile.php'])) ? 'active' : ''; ?>">
+        <a href="/lipro/accounts/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'accounts' && $_sb_current !== 'profile.php'); ?>">
             <i class="bi bi-person-badge"></i> Tài khoản
         </a>
-        <a href="/lipro/cost_codes/index.php"
-           class="sidebar-link <?php echo $_sb_dir === 'cost_codes' ? 'active' : ''; ?>">
+        <a href="/lipro/cost_codes/index.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'cost_codes'); ?>">
             <i class="bi bi-tag"></i> Mã chi phí
         </a>
-        <a href="/lipro/logs/activity.php"
-           class="sidebar-link <?php echo ($_sb_dir === 'logs') ? 'active' : ''; ?>">
-            <i class="bi bi-journal-text"></i> Nhật ký HĐ
+        <a href="/lipro/logs/activity.php" class="sidebar-link <?php echo _sb_active($_sb_dir === 'logs'); ?>">
+            <i class="bi bi-journal-text"></i> Nhật ký hoạt động
         </a>
         <?php endif; ?>
         <?php endif; /* !isSupplier */ ?>
     </nav>
 
-    <!-- User info ở dưới -->
+    <!-- Tài khoản ở dưới cùng -->
     <div class="px-3 py-3 border-top" style="border-color:rgba(255,255,255,0.15)!important;">
         <div class="d-flex align-items-center gap-2 mb-2">
-            <div class="rounded-circle bg-white d-flex align-items-center justify-content-center text-primary fw-bold"
-                 style="width:34px;height:34px;min-width:34px;font-size:.9rem;color:var(--lipro-primary)!important;">
-                <?php echo strtoupper(substr($_SESSION['full_name'] ?? 'U', 0, 1)); ?>
+            <div class="rounded-circle bg-white d-flex align-items-center justify-content-center fw-bold"
+                 style="width:34px;height:34px;min-width:34px;font-size:.9rem;color:var(--lipro-primary);">
+                <?php echo htmlspecialchars(mb_strtoupper(mb_substr($_SESSION['full_name'] ?? 'U', 0, 1))); ?>
             </div>
             <div style="min-width:0;">
                 <div class="text-white fw-semibold text-truncate" style="font-size:.85rem;">
                     <?php echo htmlspecialchars($_SESSION['full_name'] ?? ''); ?>
                 </div>
-                <div>
-                    <?php if (isAdmin()): ?>
-                        <span class="badge bg-danger" style="font-size:.65rem;">Admin</span>
-                    <?php elseif (isSupplier()): ?>
-                        <span class="badge bg-warning text-dark" style="font-size:.65rem;">NCC</span>
-                    <?php else: ?>
-                        <span class="badge bg-secondary" style="font-size:.65rem;">Staff</span>
-                    <?php endif; ?>
-                </div>
+                <?php if (isAdmin()): ?>
+                    <span class="badge bg-danger" style="font-size:.65rem;">Admin</span>
+                <?php elseif (isSupplier()): ?>
+                    <span class="badge bg-warning text-dark" style="font-size:.65rem;">NCC</span>
+                <?php else: ?>
+                    <span class="badge bg-secondary" style="font-size:.65rem;">Nhân viên</span>
+                <?php endif; ?>
             </div>
         </div>
         <div class="d-flex gap-2">
-            <a href="/lipro/accounts/profile.php" class="btn btn-sm btn-outline-light flex-grow-1"
-               style="font-size:.78rem;">
+            <a href="/lipro/accounts/profile.php" class="btn btn-sm btn-outline-light flex-grow-1" style="font-size:.78rem;">
                 <i class="bi bi-person-gear"></i> Hồ sơ
             </a>
-            <a href="/lipro/logout.php" class="btn btn-sm btn-outline-light"
-               style="font-size:.78rem;">
+            <a href="/lipro/logout.php" class="btn btn-sm btn-outline-light" style="font-size:.78rem;" title="Đăng xuất">
                 <i class="bi bi-box-arrow-right"></i>
             </a>
         </div>
@@ -142,15 +126,27 @@ if (isset($conn) && $conn && !isSupplier()) {
 </div>
 
 <script>
-(function() {
-    const sidebar  = document.getElementById('sidebar');
-    const overlay  = document.getElementById('sidebarOverlay');
-    const toggle   = document.getElementById('sidebarToggle');
+(function () {
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('sidebarOverlay');
+    var KEY = 'lipro_sidebar_hidden';
 
-    function openSidebar()  { sidebar.classList.add('show'); overlay.classList.add('show'); }
-    function closeSidebar() { sidebar.classList.remove('show'); overlay.classList.remove('show'); }
+    function isDesktop() { return window.innerWidth >= 992; }
+    function setHidden(h) {
+        document.body.classList.toggle('sidebar-hidden', h);
+        try { localStorage.setItem(KEY, h ? '1' : '0'); } catch (e) {}
+    }
+    // Khôi phục lựa chọn của người dùng (chỉ áp dụng cho màn hình rộng)
+    try { if (isDesktop() && localStorage.getItem(KEY) === '1') document.body.classList.add('sidebar-hidden'); } catch (e) {}
 
-    if (toggle)  toggle.addEventListener('click', openSidebar);
-    if (overlay) overlay.addEventListener('click', closeSidebar);
+    // Nút ☰ nằm ở thanh trên (topbar) — gắn sự kiện sau khi trang tải xong
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('#sidebarToggle')) {
+            if (isDesktop()) { setHidden(!document.body.classList.contains('sidebar-hidden')); }
+            else { sidebar.classList.toggle('show'); overlay.classList.toggle('show'); }
+        } else if (overlay && e.target === overlay) {
+            sidebar.classList.remove('show'); overlay.classList.remove('show');
+        }
+    });
 })();
 </script>

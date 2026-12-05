@@ -491,29 +491,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_mail'])) {
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="../dashboard.php"><i class="bi bi-box-seam"></i> Forwarder System</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="../dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="index.php">Lô hàng</a></li>
-                <li class="nav-item"><a class="nav-link" href="view.php?id=<?php echo $id; ?>">← <?php echo htmlspecialchars($shipment['job_no']); ?></a></li>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $page_title = $page_title ?? 'Gửi Debit Note'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -846,5 +824,6 @@ function deleteAtt(id) {
 
 updatePreviewInfo();
 </script>
+</div><!-- /#main-content -->
 </body>
 </html>

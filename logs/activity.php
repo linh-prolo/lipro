@@ -88,7 +88,7 @@ $page_title = 'Nhật ký hoạt động';
 <body>
     <?php
     $conn = getDBConnection();
-    include '../partials/navbar.php';
+    $page_title = $page_title ?? 'Nhật ký hoạt động'; include '../partials/app_start.php';
     ?>
 
     <div class="container-fluid mt-4">
@@ -231,5 +231,6 @@ $page_title = 'Nhật ký hoạt động';
 
     <?php include '../partials/footer.php'; ?>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>

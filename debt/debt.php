@@ -427,42 +427,7 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
 <body class="bg-light">
 
 <!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="../dashboard.php"><i class="bi bi-box-seam"></i> Forwarder System</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="../dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="../customers/index.php">Khách hàng</a></li>
-                <li class="nav-item"><a class="nav-link" href="../shipments/index.php">Lô hàng</a></li>
-                <li class="nav-item"><a class="nav-link active" href="debt.php">Công Nợ</a></li>
-                <li class="nav-item"><a class="nav-link" href="../suppliers/index.php">Nhà cung cấp</a></li>
-                <?php if ($_SESSION['role'] == 'admin'): ?>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Quản trị</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="../accounts/index.php">Tài khoản</a></li>
-                        <li><a class="dropdown-item" href="../cost_codes/index.php">Mã chi phí</a></li>
-                    </ul>
-                </li>
-                <?php endif; ?>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $page_title = 'Công nợ khách hàng'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -752,7 +717,13 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
     </div>
     <?php endforeach; ?>
 
-    <?php else: ?>
+    <?php else:
+        $per_page    = 50;
+        $total_rows  = count($data);
+        $total_pages = max(1, (int)ceil($total_rows / $per_page));
+        $cur_page    = min(max(1, intval($_GET['page'] ?? 1)), $total_pages);
+        $page_rows   = array_slice($data, ($cur_page - 1) * $per_page, $per_page);
+    ?>
     <!-- ============================================================ -->
     <!-- VIEW: THEO LÔ HÀNG -->
     <!-- ============================================================ -->
@@ -765,7 +736,6 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                             <th class="sticky-col" style="min-width:110px;">Job No</th>
                             <th style="min-width:130px;">Khách hàng</th>
                             <th style="min-width:90px;">HAWB</th>
-                            <th style="min-width:90px;">MAWB</th>
                             <th style="min-width:100px;">Tờ Khai</th>
                             <th style="min-width:85px;">Số HĐ</th>
                             <th style="min-width:85px;">Ngày HĐ</th>
@@ -774,23 +744,19 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                             <th class="num" style="min-width:105px;">Sell</th>
                             <th class="num" style="min-width:90px;">Lợi Nhuận</th>
                             <th class="num text-warning" style="min-width:105px;">KH Trả</th>
-                            <th style="min-width:90px;">Ngày Trả KH</th>
                             <th class="num text-danger" style="min-width:90px;">KH Còn Nợ</th>
                             <th style="min-width:80px;">TT KH</th>
-                            <th class="num text-info" style="min-width:105px;">Đã Trả NCC</th>
-                            <th class="num" style="min-width:90px;color:#fd7e14;">NCC Còn Nợ</th>
-                            <th style="min-width:80px;">TT NCC</th>
                             <th style="min-width:70px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                     <?php if (empty($data)): ?>
                         <tr>
-                            <td colspan="19" class="text-center text-muted py-4">
+                            <td colspan="14" class="text-center text-muted py-4">
                                 <i class="bi bi-inbox fs-4"></i><br>Không có dữ liệu
                             </td>
                         </tr>
-                    <?php else: foreach ($data as $row):
+                    <?php else: foreach ($page_rows as $row):
                         $profit = $row['total_sell'] - $row['total_cost'];
                         $skh    = statusKH($row['customer_paid_amount'], $row['total_sell']);
                         $sncc   = statusNCC($row['supplier_paid_amount'], $row['total_cost']);
@@ -809,7 +775,6 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                                 </a>
                             </td>
                             <td><?php echo htmlspecialchars($row['hawb'] ?? '—'); ?></td>
-                            <td><?php echo htmlspecialchars($row['mawb'] ?? '—'); ?></td>
                             <td><?php echo htmlspecialchars($row['customs_declaration_no'] ?? '—'); ?></td>
                             <td><?php echo htmlspecialchars($row['invoice_no'] ?? '—'); ?></td>
                             <td>
@@ -827,20 +792,10 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                                 <?php echo fmt($profit); ?>
                             </td>
                             <td class="num text-success fw-bold"><?php echo fmt($row['customer_paid_amount']); ?></td>
-                            <td>
-                                <?php echo $row['customer_paid_at']
-                                    ? date('d/m/Y', strtotime($row['customer_paid_at']))
-                                    : '<span class="text-muted">—</span>'; ?>
-                            </td>
                             <td class="num <?php echo $row['kh_remain'] > 0 ? 'text-danger' : 'text-success'; ?>">
                                 <?php echo fmt($row['kh_remain']); ?>
                             </td>
                             <td><span class="badge <?php echo $skh[0]; ?>"><?php echo $skh[1]; ?></span></td>
-                            <td class="num text-info fw-bold"><?php echo fmt($row['supplier_paid_amount']); ?></td>
-                            <td class="num <?php echo $row['ncc_remain'] > 0 ? 'text-danger' : 'text-success'; ?>">
-                                <?php echo fmt($row['ncc_remain']); ?>
-                            </td>
-                            <td><span class="badge <?php echo $sncc[0]; ?>"><?php echo $sncc[1]; ?></span></td>
                             <td>
                                 <button class="btn btn-outline-success btn-sm"
                                         onclick="openModal(<?php echo htmlspecialchars(json_encode($row)); ?>)"
@@ -854,16 +809,12 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
                     <?php if (!empty($data)): ?>
                     <tfoot>
                         <tr>
-                            <td colspan="8" class="text-end">TỔNG CỘNG:</td>
+                            <td colspan="7" class="text-end">TỔNG CỘNG (toàn bộ <?php echo count($data); ?> lô):</td>
                             <td class="num text-danger"><?php echo fmt($sum_cost); ?></td>
                             <td class="num text-primary"><?php echo fmt($sum_sell); ?></td>
                             <td class="num <?php echo $sum_profit >= 0 ? 'profit-pos' : 'profit-neg'; ?>"><?php echo fmt($sum_profit); ?></td>
                             <td class="num text-success"><?php echo fmt($sum_kh_paid); ?></td>
-                            <td></td>
                             <td class="num text-danger"><?php echo fmt($sum_kh_remain); ?></td>
-                            <td></td>
-                            <td class="num text-info"><?php echo fmt($sum_ncc_paid); ?></td>
-                            <td class="num text-danger"><?php echo fmt($sum_ncc_remain); ?></td>
                             <td colspan="2"></td>
                         </tr>
                     </tfoot>
@@ -872,6 +823,23 @@ $excel_url = 'debt.php?' . http_build_query(array_merge(
             </div>
         </div>
     </div>
+    <?php if ($total_pages > 1):
+        $pg = function($n) { return 'debt.php?' . http_build_query(array_merge($_GET, ['page' => $n])); };
+        $from = max(1, $cur_page - 2); $to = min($total_pages, $cur_page + 2);
+    ?>
+    <nav class="mt-3 d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Lô <?php echo ($cur_page-1)*$per_page+1; ?>–<?php echo min($total_rows, $cur_page*$per_page); ?> / <?php echo $total_rows; ?></span>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item <?php echo $cur_page<=1?'disabled':''; ?>"><a class="page-link" href="<?php echo htmlspecialchars($pg($cur_page-1)); ?>">«</a></li>
+            <?php if ($from > 1): ?><li class="page-item"><a class="page-link" href="<?php echo htmlspecialchars($pg(1)); ?>">1</a></li><li class="page-item disabled"><span class="page-link">…</span></li><?php endif; ?>
+            <?php for ($i=$from; $i<=$to; $i++): ?>
+            <li class="page-item <?php echo $i==$cur_page?'active':''; ?>"><a class="page-link" href="<?php echo htmlspecialchars($pg($i)); ?>"><?php echo $i; ?></a></li>
+            <?php endfor; ?>
+            <?php if ($to < $total_pages): ?><li class="page-item disabled"><span class="page-link">…</span></li><li class="page-item"><a class="page-link" href="<?php echo htmlspecialchars($pg($total_pages)); ?>"><?php echo $total_pages; ?></a></li><?php endif; ?>
+            <li class="page-item <?php echo $cur_page>=$total_pages?'disabled':''; ?>"><a class="page-link" href="<?php echo htmlspecialchars($pg($cur_page+1)); ?>">»</a></li>
+        </ul>
+    </nav>
+    <?php endif; ?>
     <?php endif; ?>
 
 </div><!-- /container -->
@@ -1055,5 +1023,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+</div><!-- /#main-content -->
 </body>
 </html>

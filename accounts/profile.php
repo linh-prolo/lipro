@@ -72,7 +72,7 @@ $page_title = 'Hồ sơ cá nhân';
     <link rel="stylesheet" href="/lipro/assets/css/custom.css">
 </head>
 <body>
-    <?php include '../partials/navbar.php'; ?>
+    <?php $page_title = $page_title ?? 'Hồ sơ cá nhân'; include '../partials/app_start.php'; ?>
 
     <div class="container mt-4">
         <div class="row justify-content-center">
@@ -206,5 +206,6 @@ $page_title = 'Hồ sơ cá nhân';
             }
         }
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>

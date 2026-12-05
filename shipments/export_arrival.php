@@ -1,5 +1,6 @@
 <?php
 require_once '../config/database.php';
+require_once '../config/helpers.php';
 require_once '../config/mail.php';
 checkLogin();
 
@@ -45,8 +46,8 @@ $saved_attachments = $stmt_att->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt_att->close();
 
 // ✅ MỚI - lấy đúng cột an_exchange_usd/eur, fallback về arrival_usd_rate nếu chưa có
-$usd_rate = floatval($shipment['an_exchange_usd'] > 0 ? $shipment['an_exchange_usd'] : ($shipment['arrival_usd_rate'] ?? 25000));
-$eur_rate = floatval($shipment['an_exchange_eur'] > 0 ? $shipment['an_exchange_eur'] : ($shipment['arrival_eur_rate'] ?? 27000));
+$usd_rate = floatval($shipment['an_exchange_usd'] > 0 ? $shipment['an_exchange_usd'] : ($shipment['arrival_usd_rate'] ?? lipro_rate($conn,'USD')));
+$eur_rate = floatval($shipment['an_exchange_eur'] > 0 ? $shipment['an_exchange_eur'] : ($shipment['arrival_eur_rate'] ?? lipro_rate($conn,'EUR')));
 
 $hawb    = $shipment['hawb'] ?? '';
 $cd_no   = $shipment['customs_declaration_no'] ?? '';
@@ -558,30 +559,7 @@ function fileIcon(string $type): string {
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="../dashboard.php"><i class="bi bi-box-seam"></i> Forwarder System</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="../dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="index.php">Lô hàng</a></li>
-                <li class="nav-item"><a class="nav-link" href="arrival_notice.php?id=<?php echo $id; ?>">← Arrival Notice</a></li>
-                <li class="nav-item"><a class="nav-link" href="view.php?id=<?php echo $id; ?>"><?php echo htmlspecialchars($shipment['job_no']??''); ?></a></li>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['full_name']); ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $page_title = $page_title ?? 'Gửi Thông Báo Hàng Đến'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -916,5 +894,6 @@ function deleteAtt(id) {
 
 updatePreviewInfo();
 </script>
+</div><!-- /#main-content -->
 </body>
 </html>

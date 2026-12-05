@@ -204,43 +204,7 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top print-hide">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="../dashboard.php">
-            <i class="bi bi-box-seam"></i> Forwarder System
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="../dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="../customers/index.php">Khách hàng</a></li>
-                <li class="nav-item"><a class="nav-link active" href="index.php">Lô hàng</a></li>
-                <li class="nav-item"><a class="nav-link" href="../suppliers/index.php">Nhà cung cấp</a></li>
-                <?php if ($_SESSION['role'] == 'admin'): ?>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Quản trị</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="../accounts/index.php">Tài khoản</a></li>
-                        <li><a class="dropdown-item" href="../cost_codes/index.php">Mã chi phí</a></li>
-                    </ul>
-                </li>
-                <?php endif; ?>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <?php echo h($_SESSION['full_name']); ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="../logout.php">Đăng xuất</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $page_title = $page_title ?? 'Chi tiết lô hàng'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-3 pb-5">
 
@@ -920,5 +884,6 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /#main-content -->
 </body>
 </html>

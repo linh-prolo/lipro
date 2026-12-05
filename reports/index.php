@@ -136,7 +136,7 @@ $years = range(date('Y') - 3, date('Y') + 1);
 <body>
     <?php
     $conn = getDBConnection();
-    include '../partials/navbar.php';
+    $page_title = $page_title ?? 'Báo cáo'; include '../partials/app_start.php';
     ?>
 
     <div class="container-fluid mt-4">
@@ -370,5 +370,6 @@ $years = range(date('Y') - 3, date('Y') + 1);
         });
     }
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>

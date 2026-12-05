@@ -130,11 +130,7 @@ $conn->close();
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="../dashboard.php"><i class="bi bi-box-seam"></i> Forwarder System</a>
-    </div>
-</nav>
+<?php $page_title = $page_title ?? 'Quản lý Doanh thu'; include '../partials/app_start.php'; ?>
 
 <div class="container-fluid mt-4">
 
@@ -539,5 +535,6 @@ function selectAll(checked) {
     updateCount();
 }
 </script>
+</div><!-- /#main-content -->
 </body>
 </html>

@@ -9,6 +9,7 @@
  */
 
 require_once '../config/database.php';
+require_once '../config/helpers.php';
 checkLogin();
 
 function h($s): string {
@@ -211,8 +212,8 @@ $localCharges    = array_values(array_filter($allCharges, fn($r) => $r['charge_g
 $foreignTotalVnd = array_sum(array_column($foreignCharges, 'total_vnd'));
 $localTotalVnd   = array_sum(array_column($localCharges,   'total_vnd'));
 $grandTotal      = $foreignTotalVnd + $localTotalVnd;
-$currentUsdRate  = floatval($shipment['an_exchange_usd'] ?? 25000);
-$currentEurRate  = floatval($shipment['an_exchange_eur'] ?? 27000);
+$currentUsdRate  = floatval(!empty($shipment['an_exchange_usd']) && $shipment['an_exchange_usd'] > 0 ? $shipment['an_exchange_usd'] : lipro_rate($conn,'USD'));
+$currentEurRate  = floatval(!empty($shipment['an_exchange_eur']) && $shipment['an_exchange_eur'] > 0 ? $shipment['an_exchange_eur'] : lipro_rate($conn,'EUR'));
 
 // Các mã thường thuộc nhóm nước ngoài
 $foreignCostCodes = ['EXW','FREIGHT','INSUR','ORIGIN','FRIGHT','FCL','LCL','AIR FREIGHT'];
@@ -760,8 +761,8 @@ function renderQuotItems(quotId) {
         return;
     }
 
-    var usdRate = parseVN(document.getElementById('usdRate').value) || 25000;
-    var eurRate = parseVN(document.getElementById('eurRate').value) || 27000;
+    var usdRate = parseVN(document.getElementById('usdRate').value) || <?php echo (int)lipro_rate($conn,'USD'); ?>;
+    var eurRate = parseVN(document.getElementById('eurRate').value) || <?php echo (int)lipro_rate($conn,'EUR'); ?>;
 
     var html = '';
     quotObj.items.forEach(function(item, idx) {

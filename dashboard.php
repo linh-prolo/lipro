@@ -44,6 +44,37 @@ $total_sell = $conn->query("
 
 $total_profit = $total_sell - $total_cost;
 
+
+// ─── Việc cần làm hôm nay ──────────────────────────────────────────────────
+$todo_defs = [
+  'an' => ['title'=>'Sắp đến hàng, chưa gửi Arrival Notice','icon'=>'bi-envelope-exclamation','color'=>'warning','hint'=>'Ngày đến trong 2 ngày tới',
+    'where'=>"s.status NOT IN ('delivered','cleared') AND s.arrival_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 2 DAY) AND (s.arrival_notice_sent IS NULL OR s.arrival_notice_sent <> 'yes')",
+    'order'=>'s.arrival_date ASC','extra'=>'arrival'],
+  'vat' => ['title'=>'Đã giao hơn 3 ngày, chưa xuất HĐ VAT','icon'=>'bi-receipt','color'=>'danger','hint'=>'Cần xuất hóa đơn',
+    'where'=>"s.status='delivered' AND s.arrival_date <= DATE_SUB(CURDATE(), INTERVAL 3 DAY) AND (s.vat_invoice_status IS NULL OR s.vat_invoice_status <> 'issued') AND s.is_locked <> 'yes'",
+    'order'=>'s.arrival_date ASC','extra'=>'arrival'],
+  'lock' => ['title'=>'Đã giao hơn 7 ngày, chưa khóa lô','icon'=>'bi-unlock','color'=>'secondary','hint'=>'Kiểm tra chi phí và khóa lô',
+    'where'=>"s.status='delivered' AND s.arrival_date <= DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND s.is_locked <> 'yes'",
+    'order'=>'s.arrival_date ASC','extra'=>'arrival'],
+  'debt' => ['title'=>'Công nợ quá 30 ngày kể từ ngày hóa đơn','icon'=>'bi-cash-coin','color'=>'danger','hint'=>'Cần đòi tiền khách',
+    'where'=>"s.is_locked='yes' AND s.invoice_date IS NOT NULL AND s.invoice_date <> '0000-00-00' AND s.invoice_date <= DATE_SUB(CURDATE(), INTERVAL 30 DAY) AND COALESCE(s.customer_paid_amount,0) < (SELECT COALESCE(SUM(ss.total_amount),0) FROM shipment_sells ss WHERE ss.shipment_id = s.id)",
+    'order'=>'s.invoice_date ASC','extra'=>'invoice'],
+];
+$todo = [];
+foreach ($todo_defs as $k => $d) {
+    $cnt = 0; $items = [];
+    try {
+        $cnt = (int)$conn->query("SELECT COUNT(*) c FROM shipments s WHERE s.deleted_at IS NULL AND " . $d['where'])->fetch_assoc()['c'];
+        if ($cnt > 0) {
+            $items = $conn->query("SELECT s.id, s.job_no, s.arrival_date, s.invoice_date, c.short_name, c.company_name
+                FROM shipments s LEFT JOIN customers c ON c.id = s.customer_id
+                WHERE s.deleted_at IS NULL AND " . $d['where'] . " ORDER BY " . $d['order'] . " LIMIT 5")->fetch_all(MYSQLI_ASSOC);
+        }
+    } catch (Throwable $e) { $cnt = 0; $items = []; }
+    $todo[$k] = ['def'=>$d, 'count'=>$cnt, 'items'=>$items];
+}
+$todo_total = array_sum(array_column($todo, 'count'));
+
 // Thống kê thông báo chưa đọc
 $unread_notif = getUnreadNotificationCount($conn);
 
@@ -117,15 +148,62 @@ $doughnut_colors = json_encode(array_column($status_rows, 'color'));
     </style>
 </head>
 <body>
-    <?php include 'partials/navbar.php'; ?>
+    <?php $page_title = $page_title ?? 'Trang chủ'; include 'partials/app_start.php'; ?>
 
     <div class="container-fluid mt-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="fw-bold" style="color:var(--lipro-primary,#1e3a5f);">
-                <i class="bi bi-speedometer2"></i> Dashboard
+                <i class="bi bi-speedometer2"></i> Tổng quan
             </h2>
             <div class="text-muted small">
                 <i class="bi bi-calendar3"></i> <?php echo date('d/m/Y H:i'); ?>
+            </div>
+        </div>
+
+
+        <!-- ─── Việc cần làm hôm nay ─────────────────── -->
+        <div class="card shadow-sm mb-4 border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-list-check text-primary"></i> Việc cần làm hôm nay</span>
+                <?php if ($todo_total > 0): ?>
+                    <span class="badge bg-danger"><?php echo $todo_total; ?> việc</span>
+                <?php else: ?>
+                    <span class="badge bg-success">Không còn việc tồn</span>
+                <?php endif; ?>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                <?php foreach ($todo as $k => $t): $d = $t['def']; ?>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="border rounded h-100 p-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="small fw-semibold"><i class="bi <?php echo $d['icon']; ?> text-<?php echo $d['color']; ?>"></i> <?php echo htmlspecialchars($d['title']); ?></div>
+                                <span class="badge bg-<?php echo $t['count'] > 0 ? $d['color'] : 'success'; ?>"><?php echo $t['count']; ?></span>
+                            </div>
+                            <div class="text-muted small mb-2"><?php echo htmlspecialchars($d['hint']); ?></div>
+                            <?php if ($t['count'] == 0): ?>
+                                <div class="text-success small"><i class="bi bi-check-circle"></i> Ổn, không có lô nào</div>
+                            <?php else: ?>
+                                <ul class="list-unstyled mb-0 small">
+                                <?php foreach ($t['items'] as $it):
+                                    $dt = $d['extra'] === 'invoice' ? $it['invoice_date'] : $it['arrival_date']; ?>
+                                    <li class="d-flex justify-content-between border-top py-1">
+                                        <span>
+                                            <a class="fw-bold text-decoration-none" href="<?php echo $k === 'debt' ? '/lipro/debt/debt.php?search=' . urlencode($it['job_no']) : '/lipro/shipments/view.php?id=' . (int)$it['id']; ?>"><?php echo htmlspecialchars($it['job_no']); ?></a>
+                                            <span class="text-muted"><?php echo htmlspecialchars($it['short_name'] ?: mb_strimwidth((string)$it['company_name'], 0, 18, '…')); ?></span>
+                                        </span>
+                                        <span class="text-muted"><?php echo vn_date($dt); ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                                </ul>
+                                <?php if ($t['count'] > count($t['items'])): ?>
+                                    <div class="small text-muted pt-1">… và <?php echo $t['count'] - count($t['items']); ?> lô khác</div>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+                </div>
             </div>
         </div>
 
@@ -484,5 +562,6 @@ $doughnut_colors = json_encode(array_column($status_rows, 'color'));
         });
     }
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>

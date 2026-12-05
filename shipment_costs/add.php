@@ -65,11 +65,7 @@ $conn->close();
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="../dashboard.php"><i class="bi bi-box-seam"></i> Forwarder System</a>
-        </div>
-    </nav>
+    <?php $page_title = $page_title ?? 'Thêm Chi phí'; include '../partials/app_start.php'; ?>
 
     <div class="container mt-4">
         <div class="row">
@@ -223,5 +219,6 @@ $conn->close();
             }
         });
     </script>
+</div><!-- /#main-content -->
 </body>
 </html>
