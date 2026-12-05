@@ -138,7 +138,7 @@ $conn->close();
                                         </td>
                                         <td><small><?php echo htmlspecialchars($row['notes']); ?></small></td>
                                         <td>
-                                            <a href="delete.php?id=<?php echo $row['id']; ?>&shipment_id=<?php echo $shipment_id; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn xóa?')">
+                                            <a data-method="post" href="delete.php?id=<?php echo $row['id']; ?>&shipment_id=<?php echo $shipment_id; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn xóa?')">
                                                 <i class="bi bi-trash"></i>
                                             </a>
                                         </td>

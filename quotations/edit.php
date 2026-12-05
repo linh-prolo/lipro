@@ -1,13 +1,10 @@
 <?php
-// Thêm 2 dòng này để hiện lỗi chi tiết
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 
 require_once '../config/database.php';
 checkLogin();
 
 if (isSupplier()) {
-    header("Location: /forwarder/shipments/index.php?error=no_permission");
+    header("Location: /lipro/shipments/index.php?error=no_permission");
     exit();
 }
 

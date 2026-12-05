@@ -9,6 +9,7 @@ $id     = isset($_GET['id'])     ? intval($_GET['id'])   : 0;
 
 // ── KHÔI PHỤC ──────────────────────────────────────────────
 if ($action === 'restore' && $id > 0) {
+    requirePost();
     $stmt = $conn->prepare("UPDATE shipments SET deleted_at = NULL, deleted_by = NULL WHERE id = ? AND deleted_at IS NOT NULL");
     $stmt->bind_param("i", $id);
     $stmt->execute();
@@ -19,6 +20,7 @@ if ($action === 'restore' && $id > 0) {
 
 // ── XÓA VĨNH VIỄN 1 LÔ (admin) ────────────────────────────
 if ($action === 'purge' && $id > 0) {
+    requirePost();
     checkAdmin();
     $conn->begin_transaction();
     try {
@@ -290,14 +292,14 @@ $conn->close();
                                 <small><?php echo htmlspecialchars($row['deleted_by_name'] ?? '—'); ?></small>
                             </td>
                             <td>
-                                <a href="trash.php?action=restore&id=<?php echo $row['id']; ?>"
+                                <a data-method="post" href="trash.php?action=restore&id=<?php echo $row['id']; ?>"
                                    class="btn btn-success btn-sm"
                                    onclick="return confirm('Khôi phục lô hàng <?php echo htmlspecialchars($row['job_no']); ?> về danh sách?')"
                                    title="Khôi phục lô hàng này">
                                     <i class="bi bi-arrow-counterclockwise"></i> Khôi phục
                                 </a>
                                 <?php if ($_SESSION['role'] === 'admin'): ?>
-                                <a href="trash.php?action=purge&id=<?php echo $row['id']; ?>"
+                                <a data-method="post" href="trash.php?action=purge&id=<?php echo $row['id']; ?>"
                                    class="btn btn-danger btn-sm ms-1"
                                    onclick="return confirm('⚠️ XÓA VĨNH VIỄN lô hàng <?php echo htmlspecialchars($row['job_no']); ?>?\n\nToàn bộ dữ liệu (chi phí, doanh thu, file đính kèm...) sẽ bị xóa.\nHành động này KHÔNG THỂ HOÀN TÁC!')"
                                    title="Xóa vĩnh viễn (Admin only)">

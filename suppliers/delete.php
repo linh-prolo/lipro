@@ -1,6 +1,7 @@
 <?php
 require_once '../config/database.php';
 checkLogin();
+requirePost();
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 

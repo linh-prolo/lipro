@@ -1,0 +1,22 @@
+# ============================================================
+# LIPRO — chặn truy cập trực tiếp vào file nhạy cảm
+# ============================================================
+Options -Indexes
+
+# File cấu hình, file ẩn (.env, .git...), file sao lưu, SQL, log
+<FilesMatch "(^\.|\.(env|sql|log|bak|ini|md|lock)$|^composer\.(json|lock)$|^env\.example$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Chặn thư mục .git và thư mục mã nguồn không cần truy cập từ web
+    RewriteRule (^|/)\.git(/|$) - [F,L]
+    RewriteRule ^(config|vendor)(/|$) - [F,L]
+</IfModule>

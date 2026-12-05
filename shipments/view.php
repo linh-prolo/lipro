@@ -896,7 +896,7 @@ $badge = $statusBadge[$shipment['status']] ?? ['color' => 'secondary', 'text' =>
                             </a>
                             <?php endif; ?>
 
-                            <a href="delete.php?id=<?php echo $id; ?>"
+                            <a data-method="post" href="delete.php?id=<?php echo $id; ?>"
                                class="btn btn-outline-danger btn-sm"
                                onclick="return confirm('Xóa lô hàng <?php echo h($shipment['job_no']); ?>?')">
                                 <i class="bi bi-trash"></i> Xóa lô hàng

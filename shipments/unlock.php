@@ -1,6 +1,7 @@
 <?php
 require_once '../config/database.php';
 checkLogin();
+requirePost();
 checkAdmin(); // Chỉ admin mới mở khóa được
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;

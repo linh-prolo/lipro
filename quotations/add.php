@@ -1,6 +1,4 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
 
 // Ghi vào file log
 $log_dir = __DIR__ . '/../logs';
@@ -14,7 +12,7 @@ require_once '../config/database.php';
 checkLogin();
 
 if (isSupplier()) {
-    header("Location: /forwarder/shipments/index.php?error=no_permission");
+    header("Location: /lipro/shipments/index.php?error=no_permission");
     exit();
 }
 

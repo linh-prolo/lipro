@@ -17,6 +17,7 @@ if (!$shipment) { header("Location: ../shipments/index.php"); exit(); }
 
 // ── POST: Import từ Arrival Notice ──────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_arrival'])) {
+    denyIfShipmentLocked($conn, $shipment_id);
     $selected = $_POST['selected_rows'] ?? [];
     if (!empty($selected)) {
         $insStmt = $conn->prepare("
@@ -282,7 +283,7 @@ $conn->close();
                             </small>
                         </td>
                         <td>
-                            <a href="delete.php?id=<?php echo $row['id']; ?>&shipment_id=<?php echo $shipment_id; ?>"
+                            <a data-method="post" href="delete.php?id=<?php echo $row['id']; ?>&shipment_id=<?php echo $shipment_id; ?>"
                                class="btn btn-sm btn-danger"
                                onclick="return confirm('Xóa dòng này?')">
                                 <i class="bi bi-trash"></i>

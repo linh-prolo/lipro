@@ -1,6 +1,7 @@
 <?php
 require_once '../config/database.php';
 checkLogin();
+requirePost();
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
@@ -10,6 +11,7 @@ if ($id == 0) {
 }
 
 $conn = getDBConnection();
+denyIfShipmentLocked($conn, $id);
 
 // Soft delete: đưa vào thùng rác thay vì xóa thật
 $deleted_at = date('Y-m-d H:i:s');

@@ -1,6 +1,7 @@
 .env
-config/database.php
-config/mail.php
-uploads/
+.env-lipro
+uploads/*
+!uploads/.htaccess
 vendor/
 *.log
+*.sql

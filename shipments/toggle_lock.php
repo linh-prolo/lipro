@@ -8,7 +8,8 @@ $id       = isset($_GET['id'])       ? intval($_GET['id'])    : 0;
 $redirect = isset($_GET['redirect']) ? trim($_GET['redirect']) : 'index.php';
 
 // Bảo mật redirect
-if (!preg_match('/^[a-zA-Z0-9_\-\.\/\?\=\&\%]+$/', $redirect)) {
+// Chỉ cho phép chuyển hướng nội bộ (chặn //trang-la.com)
+if (!preg_match('/^[a-zA-Z0-9_\-\.\/\?\=\&\%]+$/', $redirect) || str_starts_with($redirect, '//') || str_contains($redirect, '..')) {
     $redirect = 'index.php';
 }
 

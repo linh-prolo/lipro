@@ -2,10 +2,7 @@
 require_once '../config/database.php';
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
-}
+requireLoginJson();
 
 $att_id = intval($_POST['id'] ?? 0);
 if ($att_id <= 0) {

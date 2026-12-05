@@ -95,7 +95,7 @@ $page_title = 'Tài khoản';
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             <?php if ($row['id'] != $_SESSION['user_id']): ?>
-                                                <a href="delete.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn xóa tài khoản này?')">
+                                                <a data-method="post" href="delete.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn xóa tài khoản này?')">
                                                     <i class="bi bi-trash"></i>
                                                 </a>
                                             <?php endif; ?>

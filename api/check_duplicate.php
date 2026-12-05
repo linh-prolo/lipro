@@ -1,5 +1,6 @@
 <?php
 require_once '../config/database.php';
+requireLoginJson();
 header('Content-Type: application/json');
 
 $field = $_GET['field'] ?? '';

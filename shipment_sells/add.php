@@ -27,6 +27,7 @@ $anCharges = $conn->query(
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    denyIfShipmentLocked($conn, $shipment_id);
 
     // ── Lưu nhiều dòng từ Arrival Notice ──────────────────────────
     if (isset($_POST['import_arrival'])) {
@@ -47,8 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                 // Tìm cost_code_id trong cost_codes
                 $ccCode  = strtoupper(trim($anRow['cost_code']));
-                $ccRes   = $conn->query("SELECT id FROM cost_codes WHERE code='$ccCode' LIMIT 1");
-                $ccRow   = $ccRes ? $ccRes->fetch_assoc() : null;
+                $ccStmt  = $conn->prepare("SELECT id FROM cost_codes WHERE code = ? LIMIT 1");
+                $ccStmt->bind_param("s", $ccCode);
+                $ccStmt->execute();
+                $ccRow   = $ccStmt->get_result()->fetch_assoc();
+                $ccStmt->close();
                 if (!$ccRow) continue; // bỏ qua nếu không tìm thấy cost code
 
                 $ccId       = intval($ccRow['id']);

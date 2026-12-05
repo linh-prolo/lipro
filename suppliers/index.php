@@ -221,7 +221,7 @@ $page_title = 'Nhà cung cấp';
                                                     <i class="bi bi-pencil"></i>
                                                 </a>
                                                 <?php if ($_SESSION['role'] == 'admin'): ?>
-                                                <a href="delete.php?id=<?php echo $row['id']; ?>" class="btn btn-danger" onclick="return confirm('Bạn có chắc muốn xóa nhà cung cấp này?')" title="Xóa">
+                                                <a data-method="post" href="delete.php?id=<?php echo $row['id']; ?>" class="btn btn-danger" onclick="return confirm('Bạn có chắc muốn xóa nhà cung cấp này?')" title="Xóa">
                                                     <i class="bi bi-trash"></i>
                                                 </a>
                                                 <?php endif; ?>
