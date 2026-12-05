@@ -68,7 +68,7 @@ $sql = "SELECT s.*,
         FROM shipments s
         LEFT JOIN customers c ON s.customer_id = c.id
         LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_cost, SUM(total_amount/(1+COALESCE(vat,0)/100)) AS cost_net FROM shipment_costs GROUP BY shipment_id) sc ON sc.shipment_id = s.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell, SUM(total_amount/(1+COALESCE(vat,0)/100)) AS sell_net FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
+        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) AS sell_net FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
         $whereClause
         $orderClause
         LIMIT $per_page OFFSET $offset";

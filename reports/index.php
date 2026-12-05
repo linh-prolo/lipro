@@ -24,7 +24,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
             COALESCE(SUM(s_sub.total_sell),0) as total_sell
         FROM shipments s
         LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
+        LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
         WHERE s.deleted_at IS NULL AND YEAR(s.created_at) = ?
         GROUP BY DATE_FORMAT(s.created_at, '%Y-%m')
         ORDER BY month_year ASC");
@@ -54,7 +54,7 @@ $sql_monthly = "
         COALESCE(SUM(s_sub.total_sell),0) as total_sell
     FROM shipments s
     LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
-    LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
+    LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
     WHERE s.deleted_at IS NULL AND YEAR(s.created_at) = ?";
 if ($filter_month > 0) {
     $sql_monthly .= " AND MONTH(s.created_at) = ?";
@@ -81,7 +81,7 @@ $stmt = $conn->prepare("
     FROM customers c
     LEFT JOIN shipments s ON s.customer_id = c.id AND s.deleted_at IS NULL AND YEAR(s.created_at) = ?
     LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
-    LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
+    LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
     GROUP BY c.id, c.short_name, c.company_name
     HAVING shipment_count > 0
     ORDER BY total_sell DESC LIMIT 50");
@@ -100,7 +100,7 @@ $stmt = $conn->prepare("
         COALESCE(SUM(s_sub.total_sell),0) as total_sell
     FROM shipments s
     LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
-    LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
+    LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
     WHERE s.deleted_at IS NULL AND YEAR(s.created_at) = ?
     GROUP BY s.pol, s.pod
     ORDER BY shipment_count DESC LIMIT 30");
@@ -183,7 +183,7 @@ $years = range(date('Y') - 3, date('Y') + 1);
                                 <thead>
                                     <tr>
                                         <th>Tháng</th><th>Số lô hàng</th>
-                                        <th>Chi phí (chưa VAT)</th><th>Doanh thu (chưa VAT)</th>
+                                        <th>Chi phí (chưa VAT)</th><th>Doanh thu (chưa VAT, không gồm chi hộ)</th>
                                         <th>Lợi nhuận</th><th>Tỷ lệ LN</th>
                                     </tr>
                                 </thead>
@@ -233,7 +233,7 @@ $years = range(date('Y') - 3, date('Y') + 1);
                         <div class="table-responsive">
                             <table class="table table-hover mb-0">
                                 <thead>
-                                    <tr><th>#</th><th>Khách hàng</th><th>Số lô</th><th>Chi phí (chưa VAT)</th><th>Doanh thu (chưa VAT)</th><th>Lợi nhuận</th></tr>
+                                    <tr><th>#</th><th>Khách hàng</th><th>Số lô</th><th>Chi phí (chưa VAT)</th><th>Doanh thu (chưa VAT, không gồm chi hộ)</th><th>Lợi nhuận</th></tr>
                                 </thead>
                                 <tbody>
                                 <?php if (empty($customer_data)): ?>
@@ -271,7 +271,7 @@ $years = range(date('Y') - 3, date('Y') + 1);
                         <div class="table-responsive">
                             <table class="table table-hover mb-0">
                                 <thead>
-                                    <tr><th>#</th><th>Tuyến hàng (POL → POD)</th><th>Số lô</th><th>Chi phí (chưa VAT)</th><th>Doanh thu (chưa VAT)</th><th>Lợi nhuận</th></tr>
+                                    <tr><th>#</th><th>Tuyến hàng (POL → POD)</th><th>Số lô</th><th>Chi phí (chưa VAT)</th><th>Doanh thu (chưa VAT, không gồm chi hộ)</th><th>Lợi nhuận</th></tr>
                                 </thead>
                                 <tbody>
                                 <?php if (empty($route_data)): ?>

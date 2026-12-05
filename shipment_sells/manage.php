@@ -83,7 +83,7 @@ $total_sell        = floatval($conn->query("SELECT COALESCE(SUM(total_amount),0)
 $total_cost        = floatval($conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_costs  WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
 $total_pob         = floatval($conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$shipment_id AND is_pob=1")->fetch_assoc()['t']);
 $total_vat_invoice = $total_sell - $total_pob;
-$sell_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_sells WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
+$sell_net = floatval($conn->query("SELECT COALESCE(SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END),0) t FROM shipment_sells WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
 $cost_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_costs WHERE shipment_id=$shipment_id")->fetch_assoc()['t']);
 $profit   = $sell_net - $cost_net; // Lợi nhuận tính trên giá chưa VAT
 
@@ -383,7 +383,7 @@ $conn->close();
                 </tr>
                 <?php endif; ?>
                 <tr class="<?php echo $profit >= 0 ? 'table-success' : 'table-danger'; ?>">
-                    <td><i class="bi bi-graph-up"></i> Lợi nhuận chưa VAT (Bán − Chi phí, bỏ VAT):</td>
+                    <td><i class="bi bi-graph-up"></i> Lợi nhuận chưa VAT, không tính chi hộ:</td>
                     <td class="text-end fw-bold <?php echo $profit >= 0 ? 'text-success' : 'text-danger'; ?>">
                         <?php echo ($profit >= 0 ? '+' : '') . number_format($profit, 0, ',', '.'); ?> VND
                         <span class="badge <?php echo $profit >= 0 ? 'bg-success' : 'bg-danger'; ?> ms-1">
