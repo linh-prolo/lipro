@@ -12,7 +12,7 @@ require_once '../config/database.php';
 checkLogin();
 
 if (isSupplier()) {
-    header("Location: /lipro/shipments/index.php?error=no_permission");
+    header("Location: " . APP_BASE . "/shipments/index.php?error=no_permission");
     exit();
 }
 
