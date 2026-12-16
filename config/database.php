@@ -29,6 +29,23 @@ if (env('APP_DEBUG', '0') === '1') {
     error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 }
 
+// ─────────────────────────────────────────
+// ĐƯỜNG DẪN GỐC CỦA APP (ví dụ /lipro, /app hoặc rỗng nếu đặt ở gốc tên miền)
+// Tự dò theo thư mục đang chạy; muốn ép cố định thì đặt APP_BASE trong .env
+// ─────────────────────────────────────────
+function lipro_detect_base(): string {
+    $forced = env('APP_BASE', null);
+    if ($forced !== null) return '/' . trim($forced, '/') === '/' ? '' : '/' . trim($forced, '/');
+    $root = str_replace('\\', '/', (string)realpath(dirname(__DIR__)));
+    $doc  = str_replace('\\', '/', (string)realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    if ($doc !== '' && strpos($root, $doc) === 0) {
+        $base = substr($root, strlen($doc));
+        return $base === '' ? '' : '/' . trim($base, '/');
+    }
+    return '/lipro';
+}
+if (!defined('APP_BASE')) define('APP_BASE', lipro_detect_base());
+
 // Tạo kết nối
 function getDBConnection() {
     mysqli_report(MYSQLI_REPORT_OFF);
@@ -74,7 +91,7 @@ if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
 // Kiểm tra đăng nhập, nếu chưa → redirect login
 function checkLogin() {
     if (!isset($_SESSION['user_id'])) {
-        header("Location: /lipro/login.php");
+        header("Location: " . APP_BASE . "/login.php");
         exit();
     }
 }
@@ -275,11 +292,18 @@ HTML;
 }
 
 function lipro_output_filter(string $buffer): string {
-    // Chỉ xử lý trang HTML; file Excel/PDF/JSON giữ nguyên
+    // Chỉ xử lý trang HTML/JSON; file Excel/PDF giữ nguyên
+    $isHtml = true;
     foreach (headers_list() as $h) {
-        if (stripos($h, 'Content-Type:') === 0 && stripos($h, 'text/html') === false) return $buffer;
         if (stripos($h, 'Content-Disposition:') === 0) return $buffer;
+        if (stripos($h, 'Content-Type:') === 0) {
+            if (stripos($h, 'application/json') !== false) $isHtml = false;
+            elseif (stripos($h, 'text/html') === false) return $buffer;
+        }
     }
+    // Đường dẫn trong code ghi sẵn là /lipro/... → đổi theo thư mục thật trên server
+    if (APP_BASE !== '/lipro') $buffer = str_replace('/lipro/', APP_BASE . '/', $buffer);
+    if (!$isHtml) return $buffer;
     if (empty($_SESSION['csrf_token'])) return $buffer;
     $script = lipro_csrf_script();
     $pos = stripos($buffer, '</head>');
