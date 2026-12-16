@@ -438,6 +438,9 @@ class EHoaDonClient
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => 0,
+            // Máy chủ Bkav dùng khóa DH ngắn; OpenSSL 3 trên hosting mới từ chối ("dh key too small").
+            // Hạ mức bảo mật riêng cho kết nối này xuống SECLEVEL=1 (cho phép DH 1024 bit).
+            CURLOPT_SSL_CIPHER_LIST => 'DEFAULT@SECLEVEL=1',
         ]);
 
         $response = curl_exec($ch);
