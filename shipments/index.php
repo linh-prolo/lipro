@@ -67,7 +67,7 @@ $sql = "SELECT s.*,
                COALESCE(ss.sell_net, 0) - COALESCE(sc.cost_net, 0) AS profit
         FROM shipments s
         LEFT JOIN customers c ON s.customer_id = c.id
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_cost, SUM(total_amount/(1+COALESCE(vat,0)/100)) AS cost_net FROM shipment_costs GROUP BY shipment_id) sc ON sc.shipment_id = s.id
+        LEFT JOIN (SELECT sc.shipment_id, SUM(sc.total_amount) AS total_cost, SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END) AS cost_net FROM shipment_costs sc GROUP BY sc.shipment_id) sc ON sc.shipment_id = s.id
         LEFT JOIN (SELECT shipment_id, SUM(total_amount) AS total_sell, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) AS sell_net FROM shipment_sells GROUP BY shipment_id) ss ON ss.shipment_id = s.id
         $whereClause
         $orderClause

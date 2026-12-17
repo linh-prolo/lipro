@@ -29,7 +29,7 @@ $recent_shipments = $conn->query("SELECT s.*, c.short_name as customer_short_nam
 // ─── Tài chính tổng quát (chỉ tính lô chưa bị xoá) ────────────────────────
 // Dùng subquery để tránh nhân chéo khi JOIN nhiều bảng chi tiết
 $total_cost = $conn->query("
-    SELECT COALESCE(SUM(sc.total_amount/(1+COALESCE(sc.vat,0)/100)), 0) AS t
+    SELECT COALESCE(SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END), 0) AS t
     FROM shipment_costs sc
     INNER JOIN shipments s ON s.id = sc.shipment_id
     WHERE s.deleted_at IS NULL
@@ -94,7 +94,7 @@ $chart_stmt = $conn->prepare("
     ) AS months
     LEFT JOIN (
         SELECT DATE_FORMAT(s.created_at, '%Y-%m') AS mo,
-               SUM(sc.total_amount/(1+COALESCE(sc.vat,0)/100)) AS cost
+               SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END) AS cost
         FROM shipment_costs sc
         INNER JOIN shipments s ON s.id = sc.shipment_id
         WHERE s.deleted_at IS NULL
