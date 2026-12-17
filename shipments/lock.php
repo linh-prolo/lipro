@@ -37,7 +37,7 @@ if (!$shipment) {
 $total_cost = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t'];
 $total_sell = $conn->query("SELECT COALESCE(SUM(total_amount),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t'];
 $sell_net = floatval($conn->query("SELECT COALESCE(SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END),0) t FROM shipment_sells WHERE shipment_id=$id")->fetch_assoc()['t']);
-$cost_net = floatval($conn->query("SELECT COALESCE(SUM(total_amount/(1+COALESCE(vat,0)/100)),0) t FROM shipment_costs WHERE shipment_id=$id")->fetch_assoc()['t']);
+$cost_net = floatval($conn->query("SELECT COALESCE(SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END),0) t FROM shipment_costs sc WHERE sc.shipment_id=$id")->fetch_assoc()['t']);
 $profit   = $sell_net - $cost_net; // Lợi nhuận tính trên giá chưa VAT
 
 

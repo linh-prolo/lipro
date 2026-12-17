@@ -23,7 +23,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
             COALESCE(SUM(c_sub.total_cost),0) as total_cost,
             COALESCE(SUM(s_sub.total_sell),0) as total_sell
         FROM shipments s
-        LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
+        LEFT JOIN (SELECT sc.shipment_id, SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END) as total_cost FROM shipment_costs sc GROUP BY sc.shipment_id) c_sub ON c_sub.shipment_id = s.id
         LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
         WHERE s.deleted_at IS NULL AND YEAR(s.created_at) = ?
         GROUP BY DATE_FORMAT(s.created_at, '%Y-%m')
@@ -53,7 +53,7 @@ $sql_monthly = "
         COALESCE(SUM(c_sub.total_cost),0) as total_cost,
         COALESCE(SUM(s_sub.total_sell),0) as total_sell
     FROM shipments s
-    LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
+    LEFT JOIN (SELECT sc.shipment_id, SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END) as total_cost FROM shipment_costs sc GROUP BY sc.shipment_id) c_sub ON c_sub.shipment_id = s.id
     LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
     WHERE s.deleted_at IS NULL AND YEAR(s.created_at) = ?";
 if ($filter_month > 0) {
@@ -80,7 +80,7 @@ $stmt = $conn->prepare("
         COALESCE(SUM(s_sub.total_sell),0) as total_sell
     FROM customers c
     LEFT JOIN shipments s ON s.customer_id = c.id AND s.deleted_at IS NULL AND YEAR(s.created_at) = ?
-    LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
+    LEFT JOIN (SELECT sc.shipment_id, SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END) as total_cost FROM shipment_costs sc GROUP BY sc.shipment_id) c_sub ON c_sub.shipment_id = s.id
     LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
     GROUP BY c.id, c.short_name, c.company_name
     HAVING shipment_count > 0
@@ -99,7 +99,7 @@ $stmt = $conn->prepare("
         COALESCE(SUM(c_sub.total_cost),0) as total_cost,
         COALESCE(SUM(s_sub.total_sell),0) as total_sell
     FROM shipments s
-    LEFT JOIN (SELECT shipment_id, SUM(total_amount/(1+COALESCE(vat,0)/100)) as total_cost FROM shipment_costs GROUP BY shipment_id) c_sub ON c_sub.shipment_id = s.id
+    LEFT JOIN (SELECT sc.shipment_id, SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM shipment_sells pb WHERE pb.shipment_id = sc.shipment_id AND pb.is_pob = 1 AND pb.cost_code_id = sc.cost_code_id) THEN sc.total_amount/(1+COALESCE(sc.vat,0)/100) ELSE 0 END) as total_cost FROM shipment_costs sc GROUP BY sc.shipment_id) c_sub ON c_sub.shipment_id = s.id
     LEFT JOIN (SELECT shipment_id, SUM(CASE WHEN COALESCE(is_pob,0)=0 THEN total_amount/(1+COALESCE(vat,0)/100) ELSE 0 END) as total_sell FROM shipment_sells GROUP BY shipment_id) s_sub ON s_sub.shipment_id = s.id
     WHERE s.deleted_at IS NULL AND YEAR(s.created_at) = ?
     GROUP BY s.pol, s.pod
