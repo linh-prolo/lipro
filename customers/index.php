@@ -61,6 +61,10 @@ $page_title = 'Khách hàng';
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2><i class="bi bi-people"></i> Quản lý Khách hàng</h2>
             <div>
+                <a href="export_excel.php?<?php echo htmlspecialchars(http_build_query(array_filter(['search' => $search, 'status' => $status_filter]))); ?>"
+                   class="btn btn-outline-success" title="Xuất danh sách khách hàng đang lọc ra Excel">
+                    <i class="bi bi-download"></i> Export Excel
+                </a>
                 <?php if ($_SESSION['role'] == 'admin'): ?>
                 <a href="import.php" class="btn btn-success">
                     <i class="bi bi-file-earmark-excel"></i> Import Excel
