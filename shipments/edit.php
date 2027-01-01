@@ -1176,7 +1176,7 @@ $renderAN = function(array $rows, string $label, string $rowCls, string $badgeCl
         ccId        = ccId        || '';
         qty         = qty         !== undefined ? qty   : 1;
         price       = price       !== undefined ? price : 0;
-        vat         = vat         !== undefined ? vat   : 8;
+        vat         = vat         !== undefined ? vat   : 10;
         notes       = notes       || '';
         description = description || '';
         fallbackCode= fallbackCode|| '';

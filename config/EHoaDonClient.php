@@ -329,6 +329,7 @@ class EHoaDonClient
 
         foreach ($vatSells as $sell) {
             $vatPct    = intval($sell['vat']);
+            if ($vatPct === 8) $vatPct = 10;   // từ 01/01/2027: hết giảm thuế, đẩy Bkav theo 10%
             $qty       = floatval($sell['quantity']);
             $unitPrice = floatval($sell['unit_price']);
             $amount    = round($unitPrice * $qty, 0);

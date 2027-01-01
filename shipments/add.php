@@ -597,7 +597,7 @@ function addSellRow() {
         + '<div class="col-md-2"><label class="form-label small mb-1">Đơn giá</label>'
         + '<input type="number" name="sells[' + idx + '][unit_price]" class="form-control form-control-sm" value="0" step="0.01" min="0" oninput="calcSellTotal(' + idx + ')"></div>'
         + '<div class="col-md-1"><label class="form-label small mb-1">VAT %</label>'
-        + '<input type="number" name="sells[' + idx + '][vat]" class="form-control form-control-sm" value="8" step="0.1" min="0" oninput="calcSellTotal(' + idx + ')"></div>'
+        + '<input type="number" name="sells[' + idx + '][vat]" class="form-control form-control-sm" value="10" step="0.1" min="0" oninput="calcSellTotal(' + idx + ')"></div>'
         + '<div class="col-md-2"><label class="form-label small mb-1">Thành tiền</label>'
         + '<input type="text" id="sell-total-' + idx + '" class="form-control form-control-sm bg-light text-success fw-bold" readonly value="0"></div>'
         + '<div class="col-md-1"><label class="form-label small mb-1">Ghi chú</label>'
