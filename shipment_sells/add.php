@@ -200,7 +200,7 @@ $conn->close();
                             <div class="col-md-2 mb-3">
                                 <label class="form-label">VAT (%)</label>
                                 <input type="number" name="vat" id="vat"
-                                       class="form-control" step="0.1" value="8" required>
+                                       class="form-control" step="0.1" value="10" required>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Thành tiền <span class="text-muted small">(Tự động)</span></label>

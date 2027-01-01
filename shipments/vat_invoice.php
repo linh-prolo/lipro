@@ -60,6 +60,12 @@ $sells_pob = array_values(array_filter($sells_all, function($s) {
     return !empty($s['is_pob']) && intval($s['is_pob']) === 1;
 }));
 
+// Từ 01/01/2027 hết giảm thuế: dòng nào còn ghi VAT 8% thì xuất hóa đơn theo 10%
+foreach ($sells_vat as &$__s) {
+    if (round(floatval($__s['vat'])) == 8) $__s['vat'] = 10;
+}
+unset($__s);
+
 // ── [NEW] Tách VAT > 0% và VAT = 0% ─────────────────────────────────────
 $sells_vat_8pct = array_values(array_filter($sells_vat, function($s) {
     return floatval($s['vat']) > 0;
